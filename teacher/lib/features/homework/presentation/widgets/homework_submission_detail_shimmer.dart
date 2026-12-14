@@ -8,7 +8,7 @@ class HomeworkSubmissionDetailShimmer extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final colors = Theme.of(context).colorScheme;
-    
+
     return Skeletonizer(
       child: Column(
         children: [
@@ -47,10 +47,7 @@ class HomeworkSubmissionDetailShimmer extends StatelessWidget {
                           SizedBox(height: 16.h),
                           const Row(
                             mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                            children: [
-                              Text('Submitted'),
-                              Text('10.0 Marks'),
-                            ],
+                            children: [Text('Submitted'), Text('10.0 Marks')],
                           ),
                         ],
                       ),
@@ -68,7 +65,9 @@ class HomeworkSubmissionDetailShimmer extends StatelessWidget {
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          const Text('Question 1: What is the meaning of life?'),
+                          const Text(
+                            'Question 1: What is the meaning of life?',
+                          ),
                           SizedBox(height: 8.h),
                           const Text('The meaning of life is 42.'),
                           SizedBox(height: 16.h),

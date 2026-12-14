@@ -41,11 +41,6 @@ extension HomeworkQuestionItemMapper on HomeworkQuestionItemData {
       isCorrect3 == 1,
       isCorrect4 == 1,
     ],
-    explanations: [
-      explanation1,
-      explanation2,
-      explanation3,
-      explanation4,
-    ],
+    explanations: [explanation1, explanation2, explanation3, explanation4],
   );
 }

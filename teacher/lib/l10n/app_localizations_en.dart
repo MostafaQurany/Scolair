@@ -2362,4 +2362,8 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get addedToLessonSuccess => 'Quiz added to lesson successfully';
+
+  @override
+  String get minTwoOptionsRequired =>
+      'At least 2 options are required for choices questions.';
 }

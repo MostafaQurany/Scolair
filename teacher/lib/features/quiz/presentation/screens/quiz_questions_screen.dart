@@ -7,7 +7,7 @@ import '../../../../core/widgets/app_snack_bar.dart';
 import '../../data/models/quiz_models.dart';
 import '../cubit/quiz_details_cubit.dart';
 import '../cubit/quiz_details_state.dart';
-import '../widgets/quiz_questions_tab.dart';
+import '../widgets/questions/quiz_questions_tab.dart';
 import 'quiz_questions_slider_screen.dart';
 
 class QuizQuestionsScreenArgs {
@@ -128,7 +128,7 @@ class _QuizQuestionsScreenState extends State<QuizQuestionsScreen> {
           final quiz = state.quiz ?? widget.quiz;
           return Scaffold(
             appBar: AppBar(
-              leading: const BackButton(),
+              leading: BackButton(color: Theme.of(context).colorScheme.primary),
               title: Text(context.l10n.quizTabQuestions),
               actions: [
                 IconButton(

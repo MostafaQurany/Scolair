@@ -1,7 +1,8 @@
-import '../../../../core/network/api_result.dart';
-import '../../../../core/network/paginated_list.dart';
-import '../../data/models/quiz_submission_models.dart';
-import '../repositories/quiz_repository.dart';
+import 'package:scolair_teacher/core/network/api_result.dart';
+import 'package:scolair_teacher/core/network/paginated_list.dart';
+import 'package:scolair_teacher/features/quiz/data/models/quiz_submission_models.dart';
+import 'package:scolair_teacher/features/quiz/data/models/request/grade_submission_request_model.dart';
+import 'package:scolair_teacher/features/quiz/domain/repositories/quiz_repository.dart';
 
 class GetQuizSubmissionsUseCase {
   const GetQuizSubmissionsUseCase(this._repository);
@@ -43,11 +44,7 @@ class GradeQuizSubmissionUseCase {
   const GradeQuizSubmissionUseCase(this._repository);
   final QuizRepository _repository;
 
-  Future<ApiResult<GradeQuizSubmissionResponseData>> call({
-    required String submissionName,
-    required Map<String, dynamic> questionMarks,
-  }) => _repository.gradeQuizSubmission(
-    submissionName: submissionName,
-    questionMarks: questionMarks,
-  );
+  Future<ApiResult<GradeQuizSubmissionResponseData>> call(
+    GradeSubmissionRequestModel request,
+  ) => _repository.gradeQuizSubmission(request);
 }

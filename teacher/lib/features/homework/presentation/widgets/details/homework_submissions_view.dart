@@ -17,14 +17,17 @@ class HomeworkSubmissionsView extends StatefulWidget {
   final String homeworkName;
 
   @override
-  State<HomeworkSubmissionsView> createState() => _HomeworkSubmissionsViewState();
+  State<HomeworkSubmissionsView> createState() =>
+      _HomeworkSubmissionsViewState();
 }
 
 class _HomeworkSubmissionsViewState extends State<HomeworkSubmissionsView> {
   @override
   void initState() {
     super.initState();
-    context.read<HomeworkSubmissionsCubit>().loadSubmissions(widget.homeworkName);
+    context.read<HomeworkSubmissionsCubit>().loadSubmissions(
+      widget.homeworkName,
+    );
   }
 
   @override
@@ -38,7 +41,9 @@ class _HomeworkSubmissionsViewState extends State<HomeworkSubmissionsView> {
           return const HomeworkSubmissionsListShimmer();
         }
         if (state.status == HomeworkSubmissionsStatus.failure) {
-          return Center(child: Text(state.errorMessage ?? context.l10n.errorOccurred));
+          return Center(
+            child: Text(state.errorMessage ?? context.l10n.errorOccurred),
+          );
         }
 
         final filtered = state.filteredSubmissions;
@@ -50,12 +55,19 @@ class _HomeworkSubmissionsViewState extends State<HomeworkSubmissionsView> {
               child: filtered.isEmpty
                   ? _buildEmptyState(context, textTheme)
                   : RefreshIndicator(
-                      onRefresh: () => context.read<HomeworkSubmissionsCubit>().loadSubmissions(widget.homeworkName),
+                      onRefresh: () => context
+                          .read<HomeworkSubmissionsCubit>()
+                          .loadSubmissions(widget.homeworkName),
                       child: ListView.separated(
                         padding: EdgeInsets.all(16.r),
                         itemCount: filtered.length,
                         separatorBuilder: (_, _) => SizedBox(height: 12.h),
-                        itemBuilder: (context, index) => _buildSubmissionCard(context, colors, textTheme, filtered[index]),
+                        itemBuilder: (context, index) => _buildSubmissionCard(
+                          context,
+                          colors,
+                          textTheme,
+                          filtered[index],
+                        ),
                       ),
                     ),
             ),
@@ -65,23 +77,27 @@ class _HomeworkSubmissionsViewState extends State<HomeworkSubmissionsView> {
     );
   }
 
-  Widget _buildFilterBar(BuildContext context, HomeworkSubmissionsState state) => SingleChildScrollView(
-      scrollDirection: Axis.horizontal,
-      padding: EdgeInsets.symmetric(horizontal: 16.r, vertical: 12.r),
-      child: Row(
-        children: SubmissionFilter.values.map((filter) {
-          final isSelected = state.filter == filter;
-          return Padding(
-            padding: EdgeInsets.only(right: 8.r),
-            child: FilterChip(
-              label: Text(_getFilterLabel(context, filter)),
-              selected: isSelected,
-              onSelected: (_) => context.read<HomeworkSubmissionsCubit>().setFilter(filter),
-            ),
-          );
-        }).toList(),
-      ),
-    );
+  Widget _buildFilterBar(
+    BuildContext context,
+    HomeworkSubmissionsState state,
+  ) => SingleChildScrollView(
+    scrollDirection: Axis.horizontal,
+    padding: EdgeInsets.symmetric(horizontal: 16.r, vertical: 12.r),
+    child: Row(
+      children: SubmissionFilter.values.map((filter) {
+        final isSelected = state.filter == filter;
+        return Padding(
+          padding: EdgeInsets.only(right: 8.r),
+          child: FilterChip(
+            label: Text(_getFilterLabel(context, filter)),
+            selected: isSelected,
+            onSelected: (_) =>
+                context.read<HomeworkSubmissionsCubit>().setFilter(filter),
+          ),
+        );
+      }).toList(),
+    ),
+  );
 
   String _getFilterLabel(BuildContext context, SubmissionFilter filter) {
     switch (filter) {
@@ -99,15 +115,19 @@ class _HomeworkSubmissionsViewState extends State<HomeworkSubmissionsView> {
   }
 
   Widget _buildEmptyState(BuildContext context, TextTheme textTheme) => Center(
-      child: Column(
-        mainAxisAlignment: MainAxisAlignment.center,
-        children: [
-          Icon(Icons.inbox_outlined, size: 64.r, color: Theme.of(context).colorScheme.outline),
-          SizedBox(height: 16.h),
-          Text(context.l10n.homeworkNoSubmissions, style: textTheme.titleMedium),
-        ],
-      ),
-    );
+    child: Column(
+      mainAxisAlignment: MainAxisAlignment.center,
+      children: [
+        Icon(
+          Icons.inbox_outlined,
+          size: 64.r,
+          color: Theme.of(context).colorScheme.outline,
+        ),
+        SizedBox(height: 16.h),
+        Text(context.l10n.homeworkNoSubmissions, style: textTheme.titleMedium),
+      ],
+    ),
+  );
 
   Widget _buildSubmissionCard(
     BuildContext context,
@@ -139,23 +159,47 @@ class _HomeworkSubmissionsViewState extends State<HomeworkSubmissionsView> {
                 Expanded(
                   child: Text(
                     item.displayStudentName,
-                    style: textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w700),
+                    style: textTheme.titleSmall?.copyWith(
+                      fontWeight: FontWeight.w700,
+                    ),
                   ),
                 ),
                 if (item.isLate)
                   Container(
                     margin: EdgeInsets.only(right: 8.r),
-                    padding: EdgeInsets.symmetric(horizontal: 8.r, vertical: 4.r),
-                    decoration: BoxDecoration(color: colors.errorContainer, borderRadius: BorderRadius.circular(4.r)),
-                    child: Text(context.l10n.homeworkLate, style: TextStyle(color: colors.error, fontSize: 11.sp, fontWeight: FontWeight.w700)),
+                    padding: EdgeInsets.symmetric(
+                      horizontal: 8.r,
+                      vertical: 4.r,
+                    ),
+                    decoration: BoxDecoration(
+                      color: colors.errorContainer,
+                      borderRadius: BorderRadius.circular(4.r),
+                    ),
+                    child: Text(
+                      context.l10n.homeworkLate,
+                      style: TextStyle(
+                        color: colors.error,
+                        fontSize: 11.sp,
+                        fontWeight: FontWeight.w700,
+                      ),
+                    ),
                   ),
                 Container(
                   padding: EdgeInsets.symmetric(horizontal: 8.r, vertical: 4.r),
                   decoration: BoxDecoration(
-                    color: isGraded ? colors.primaryContainer : colors.secondaryContainer,
+                    color: isGraded
+                        ? colors.primaryContainer
+                        : colors.secondaryContainer,
                     borderRadius: BorderRadius.circular(4.r),
                   ),
-                  child: Text(item.status, style: TextStyle(color: isGraded ? colors.primary : colors.secondary, fontSize: 11.sp, fontWeight: FontWeight.w700)),
+                  child: Text(
+                    item.status,
+                    style: TextStyle(
+                      color: isGraded ? colors.primary : colors.secondary,
+                      fontSize: 11.sp,
+                      fontWeight: FontWeight.w700,
+                    ),
+                  ),
                 ),
               ],
             ),
@@ -165,14 +209,25 @@ class _HomeworkSubmissionsViewState extends State<HomeworkSubmissionsView> {
               children: [
                 Text(
                   (() {
-                    final dt = AppDateTimeFormatter.tryParseApiDateTime(item.submittedOn);
-                    return dt != null ? AppDateTimeFormatter.formatDate(dt, locale: context.l10n.localeName) : (item.submittedOn ?? '-');
+                    final dt = AppDateTimeFormatter.tryParseApiDateTime(
+                      item.submittedOn,
+                    );
+                    return dt != null
+                        ? AppDateTimeFormatter.formatDate(
+                            dt,
+                            locale: context.l10n.localeName,
+                          )
+                        : (item.submittedOn ?? '-');
                   })(),
-                  style: textTheme.bodySmall?.copyWith(color: colors.onSurfaceVariant),
+                  style: textTheme.bodySmall?.copyWith(
+                    color: colors.onSurfaceVariant,
+                  ),
                 ),
                 Text(
                   isGraded ? '${item.totalMarks}' : '-',
-                  style: textTheme.bodyMedium?.copyWith(fontWeight: FontWeight.w700),
+                  style: textTheme.bodyMedium?.copyWith(
+                    fontWeight: FontWeight.w700,
+                  ),
                 ),
               ],
             ),
@@ -186,10 +241,16 @@ class _HomeworkSubmissionsViewState extends State<HomeworkSubmissionsView> {
                     arguments: item.name,
                   );
                   if (context.mounted) {
-                    context.read<HomeworkSubmissionsCubit>().loadSubmissions(widget.homeworkName);
+                    context.read<HomeworkSubmissionsCubit>().loadSubmissions(
+                      widget.homeworkName,
+                    );
                   }
                 },
-                child: Text(isGraded ? context.l10n.homeworkReview : context.l10n.homeworkGrade),
+                child: Text(
+                  isGraded
+                      ? context.l10n.homeworkReview
+                      : context.l10n.homeworkGrade,
+                ),
               ),
             ),
           ],

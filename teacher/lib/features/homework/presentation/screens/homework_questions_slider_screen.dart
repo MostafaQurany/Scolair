@@ -6,23 +6,19 @@ import '../../../../core/constants/app_route_names.dart';
 import '../../../../core/localization/localization_extension.dart';
 import '../../../../core/widgets/app_snack_bar.dart';
 import '../../../quiz/data/models/quiz_models.dart';
-import '../../../quiz/presentation/screens/quiz_questions_slider_screen_draft.dart';
-import '../../../quiz/presentation/widgets/question_form_body.dart';
-import '../../../quiz/presentation/widgets/quiz_slider_app_bar.dart';
-import '../../../quiz/presentation/widgets/quiz_slider_body.dart';
-import '../../../quiz/presentation/widgets/quiz_slider_bottom_bar.dart';
+import '../../../quiz/data/models/draft_question_model.dart';
+import 'package:scolair_teacher/features/quiz/presentation/widgets/forms/question_form_body.dart';
+import 'package:scolair_teacher/features/quiz/presentation/widgets/slider/quiz_slider_app_bar.dart';
+import 'package:scolair_teacher/features/quiz/presentation/widgets/slider/quiz_slider_body.dart';
+import 'package:scolair_teacher/features/quiz/presentation/widgets/slider/quiz_slider_bottom_bar.dart';
 import '../../../question/presentation/screens/question_bank_screen.dart';
-import '../../../question/presentation/widgets/question_type_label.dart';
 import '../../domain/entities/homework_detail.dart';
 import '../cubit/details/homework_details_cubit.dart';
 import '../cubit/details/homework_details_state.dart';
 import '../widgets/forms/marks_assignment_dialog.dart';
 
 class HomeworkQuestionsSliderScreen extends StatefulWidget {
-  const HomeworkQuestionsSliderScreen({
-    required this.homework,
-    super.key,
-  });
+  const HomeworkQuestionsSliderScreen({required this.homework, super.key});
 
   final HomeworkDetail homework;
 
@@ -81,9 +77,8 @@ class _HomeworkQuestionsSliderScreenState
 
     String? getOption(int index) =>
         q.options.length > index ? q.options[index] : null;
-    int getCorrect(int index) => q.correctOptions.length > index
-        ? (q.correctOptions[index] ? 1 : 0)
-        : 0;
+    int getCorrect(int index) =>
+        q.correctOptions.length > index ? (q.correctOptions[index] ? 1 : 0) : 0;
     String? getExplanation(int index) =>
         q.explanations.length > index ? q.explanations[index] : null;
 
@@ -127,14 +122,16 @@ class _HomeworkQuestionsSliderScreenState
         .whereType<String>()
         .toSet();
 
-    final selected = (await Navigator.pushNamed(
-      context,
-      AppRouteNames.questionBank,
-      arguments: QuestionBankScreenArgs(
-        blockedTypes: _blockedBankTypes(),
-        blockedQuestionNames: blocked,
-      ),
-    )) as List<QuestionModel>?;
+    final selected =
+        (await Navigator.pushNamed(
+              context,
+              AppRouteNames.questionBank,
+              arguments: QuestionBankScreenArgs(
+                blockedTypes: _blockedBankTypes(),
+                blockedQuestionNames: blocked,
+              ),
+            ))
+            as List<QuestionModel>?;
 
     if (selected != null && selected.isNotEmpty && mounted) {
       final results = await showDialog<List<MarksAssignmentResult>>(
@@ -171,12 +168,17 @@ class _HomeworkQuestionsSliderScreenState
 
   bool _saveCurrentQuestionLocally() {
     final formKey = _formKeys[_currentIndex];
-    final bodyData = formKey.currentState?.getFormData();
+    final state = formKey.currentState;
+    if (state == null) return false;
+
+    state.validateAndSave();
+    final bodyData = state.getFormData();
     if (bodyData == null) return false;
 
-    final marks = formKey.currentState?.getMarks() ?? 1;
+    final marks = state.getMarks();
 
     setState(() {
+      _drafts[_currentIndex].inlineQuestionRequest = state.getFormRequest();
       _drafts[_currentIndex].inlineData = bodyData;
       _drafts[_currentIndex].marks = marks;
     });
@@ -208,7 +210,7 @@ class _HomeworkQuestionsSliderScreenState
   }
 
   void _onDone() {
-    _saveCurrentQuestionLocally();
+    if (!_saveCurrentQuestionLocally()) return;
 
     final additions = <Map<String, dynamic>>[];
     final marksUpdates = <Map<String, dynamic>>[];
@@ -225,6 +227,7 @@ class _HomeworkQuestionsSliderScreenState
           context,
           context.l10n.pleaseCompleteQuestion(i + 1),
         );
+        setState(() => _currentIndex = i);
         _pageController.jumpToPage(i);
         return;
       }
@@ -269,10 +272,10 @@ class _HomeworkQuestionsSliderScreenState
             onPressed: () {
               Navigator.pop(ctx);
               context.read<HomeworkDetailsCubit>().saveHomeworkQuestions(
-                    additions,
-                    deletions,
-                    marksUpdates: marksUpdates,
-                  );
+                additions,
+                deletions,
+                marksUpdates: marksUpdates,
+              );
             },
             child: Text(context.l10n.confirm),
           ),
@@ -300,7 +303,10 @@ class _HomeworkQuestionsSliderScreenState
       _initFormKeys();
       _pageController.jumpToPage(_currentIndex);
     });
-    AppSnackBar.showSuccess(context, context.l10n.homeworkQuestionRemovedSuccess);
+    AppSnackBar.showSuccess(
+      context,
+      context.l10n.homeworkQuestionRemovedSuccess,
+    );
   }
 
   QuestionModel? _buildInitialQuestion(int index) {
@@ -356,12 +362,14 @@ class _HomeworkQuestionsSliderScreenState
 
   Set<ApiQuestionType> _blockedBankTypes() {
     final existingTypes = widget.homework.questions
-        .map((question) => switch (question.type) {
-              'User Input' => ApiQuestionType.userInput,
-              'Open Ended' => ApiQuestionType.openEnded,
-              'File Upload' => ApiQuestionType.fileUpload,
-              _ => ApiQuestionType.choices,
-            })
+        .map(
+          (question) => switch (question.type) {
+            'User Input' => ApiQuestionType.userInput,
+            'Open Ended' => ApiQuestionType.openEnded,
+            'File Upload' => ApiQuestionType.fileUpload,
+            _ => ApiQuestionType.choices,
+          },
+        )
         .toSet();
     final hasManual = existingTypes.any((type) => type.isManualGraded);
     final hasAuto = existingTypes.any((type) => !type.isManualGraded);
@@ -376,7 +384,8 @@ class _HomeworkQuestionsSliderScreenState
 
   @override
   Widget build(BuildContext context) {
-   final hasPendingChanges = _pendingDeletions.isNotEmpty ||
+    final hasPendingChanges =
+        _pendingDeletions.isNotEmpty ||
         _drafts.any((d) => d.toPayload() != null || d.toMarksPayload() != null);
 
     return PopScope(
@@ -418,7 +427,9 @@ class _HomeworkQuestionsSliderScreenState
               AppSnackBar.showError(context, state.errorMessage!);
             } else {
               AppSnackBar.showSuccess(
-                  context, context.l10n.homeworkQuestionsUpdatedSuccess);
+                context,
+                context.l10n.homeworkQuestionsUpdatedSuccess,
+              );
             }
             Navigator.pop(context);
           }
@@ -445,26 +456,28 @@ class _HomeworkQuestionsSliderScreenState
                         margin: EdgeInsets.all(16.r),
                         padding: EdgeInsets.all(12.r),
                         decoration: BoxDecoration(
-                          color: Theme.of(context)
-                              .colorScheme
-                              .errorContainer
-                              .withValues(alpha: 0.3),
+                          color: Theme.of(
+                            context,
+                          ).colorScheme.errorContainer.withValues(alpha: 0.3),
                           borderRadius: BorderRadius.circular(8.r),
                           border: Border.all(
-                              color: Theme.of(context).colorScheme.error),
+                            color: Theme.of(context).colorScheme.error,
+                          ),
                         ),
                         child: Row(
                           children: [
-                            Icon(Icons.lock_outline,
-                                color: Theme.of(context).colorScheme.error),
+                            Icon(
+                              Icons.lock_outline,
+                              color: Theme.of(context).colorScheme.error,
+                            ),
                             SizedBox(width: 12.w),
                             Expanded(
                               child: Text(
                                 context.l10n.homeworkQuestionsLocked,
                                 style: TextStyle(
-                                    color:
-                                        Theme.of(context).colorScheme.error,
-                                    fontWeight: FontWeight.w600),
+                                  color: Theme.of(context).colorScheme.error,
+                                  fontWeight: FontWeight.w600,
+                                ),
                               ),
                             ),
                           ],
@@ -490,7 +503,6 @@ class _HomeworkQuestionsSliderScreenState
                         onNext: _onNext,
                         onAddNew: _onAddNew,
                         onDone: _onDone,
-                        onSave: _onSaveLocally,
                       ),
               ),
               if (detailsState.isBatchSaving)
@@ -506,7 +518,7 @@ class _HomeworkQuestionsSliderScreenState
                             CircularProgressIndicator(
                               value: detailsState.batchTotal > 0
                                   ? detailsState.batchProgress /
-                                      detailsState.batchTotal
+                                        detailsState.batchTotal
                                   : null,
                             ),
                             SizedBox(height: 16.h),
@@ -530,10 +542,5 @@ class _HomeworkQuestionsSliderScreenState
       duration: const Duration(milliseconds: 300),
       curve: Curves.easeInOut,
     );
-  }
-
-  void _onSaveLocally() {
-    _saveCurrentQuestionLocally();
-    AppSnackBar.showSuccess(context, context.l10n.questionSavedDraft);
   }
 }

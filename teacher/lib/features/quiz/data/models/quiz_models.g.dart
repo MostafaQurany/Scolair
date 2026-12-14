@@ -170,9 +170,10 @@ QuizSummaryModel _$QuizSummaryModelFromJson(Map<String, dynamic> json) =>
           ? 0
           : _intFromJson(json['total_marks']),
       passingPercentage: json['passing_percentage'] == null
-          ? 0
+          ? 50
           : _intFromJson(json['passing_percentage']),
       duration: _nullableStringFromJson(json['duration']),
+      dueDate: _nullableStringFromJson(json['due_date']),
       shuffleQuestions: json['shuffle_questions'] == null
           ? 0
           : _intFromJson(json['shuffle_questions']),
@@ -202,6 +203,7 @@ Map<String, dynamic> _$QuizSummaryModelToJson(QuizSummaryModel instance) =>
       'total_marks': instance.totalMarks,
       'passing_percentage': instance.passingPercentage,
       'duration': instance.duration,
+      'due_date': instance.dueDate,
       'shuffle_questions': instance.shuffleQuestions,
       'limit_questions_to': instance.limitQuestionsTo,
       'enable_negative_marking': instance.enableNegativeMarking,
@@ -229,9 +231,10 @@ QuizModel _$QuizModelFromJson(Map<String, dynamic> json) => QuizModel(
       ? 0
       : _intFromJson(json['total_marks']),
   passingPercentage: json['passing_percentage'] == null
-      ? 0
+      ? 50
       : _intFromJson(json['passing_percentage']),
   duration: _nullableStringFromJson(json['duration']),
+  dueDate: _nullableStringFromJson(json['due_date']),
   shuffleQuestions: json['shuffle_questions'] == null
       ? 0
       : _intFromJson(json['shuffle_questions']),
@@ -263,6 +266,7 @@ Map<String, dynamic> _$QuizModelToJson(QuizModel instance) => <String, dynamic>{
   'total_marks': instance.totalMarks,
   'passing_percentage': instance.passingPercentage,
   'duration': instance.duration,
+  'due_date': instance.dueDate,
   'shuffle_questions': instance.shuffleQuestions,
   'limit_questions_to': instance.limitQuestionsTo,
   'enable_negative_marking': instance.enableNegativeMarking,

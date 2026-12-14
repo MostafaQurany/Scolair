@@ -44,21 +44,21 @@ class HomeworkDetail {
     bool? isPublished,
     List<HomeworkQuestionItem>? questions,
   }) => HomeworkDetail(
-      name: name,
-      title: title ?? this.title,
-      instructions: instructions ?? this.instructions,
-      course: course,
-      attachment: attachment ?? this.attachment,
-      lesson: lesson ?? this.lesson,
-      batch: batch ?? this.batch,
-      dueDate: dueDate ?? this.dueDate,
-      rawDueDate: rawDueDate ?? this.rawDueDate,
-      maxMarks: maxMarks ?? this.maxMarks,
-      allowLateSubmission: allowLateSubmission ?? this.allowLateSubmission,
-      isPublished: isPublished ?? this.isPublished,
-      owner: owner,
-      questions: questions ?? this.questions,
-    );
+    name: name,
+    title: title ?? this.title,
+    instructions: instructions ?? this.instructions,
+    course: course,
+    attachment: attachment ?? this.attachment,
+    lesson: lesson ?? this.lesson,
+    batch: batch ?? this.batch,
+    dueDate: dueDate ?? this.dueDate,
+    rawDueDate: rawDueDate ?? this.rawDueDate,
+    maxMarks: maxMarks ?? this.maxMarks,
+    allowLateSubmission: allowLateSubmission ?? this.allowLateSubmission,
+    isPublished: isPublished ?? this.isPublished,
+    owner: owner,
+    questions: questions ?? this.questions,
+  );
 }
 
 class HomeworkQuestionItem {

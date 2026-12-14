@@ -36,101 +36,122 @@ class HomeworkFormBody extends StatelessWidget {
 
     return BlocBuilder<HomeworkFormCubit, HomeworkFormState>(
       builder: (context, state) => SingleChildScrollView(
-          padding: EdgeInsets.all(16.r),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              Text(context.l10n.homeworkBasicInfo, style: textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w700)),
-              SizedBox(height: 16.h),
-              TextFormField(
-                initialValue: state.title,
+        padding: EdgeInsets.all(16.r),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Text(
+              context.l10n.homeworkBasicInfo,
+              style: textTheme.titleMedium?.copyWith(
+                fontWeight: FontWeight.w700,
+              ),
+            ),
+            SizedBox(height: 16.h),
+            TextFormField(
+              initialValue: state.title,
+              decoration: InputDecoration(
+                labelText: context.l10n.homeworkTitleLabel,
+                hintText: context.l10n.homeworkTitleHint,
+                border: const OutlineInputBorder(),
+              ),
+              onChanged: (val) =>
+                  context.read<HomeworkFormCubit>().setTitle(val),
+            ),
+            SizedBox(height: 16.h),
+            InkWell(
+              onTap: () async {
+                final date = await showDatePicker(
+                  context: context,
+                  initialDate:
+                      state.dueDate ??
+                      DateTime.now().add(const Duration(days: 7)),
+                  firstDate: DateTime.now(),
+                  lastDate: DateTime.now().add(const Duration(days: 365)),
+                );
+                if (date != null && context.mounted) {
+                  context.read<HomeworkFormCubit>().setDueDate(date);
+                }
+              },
+              child: InputDecorator(
                 decoration: InputDecoration(
-                  labelText: context.l10n.homeworkTitleLabel,
-                  hintText: context.l10n.homeworkTitleHint,
+                  labelText: context.l10n.homeworkDueDate,
                   border: const OutlineInputBorder(),
+                  suffixIcon: const Icon(Icons.calendar_today_outlined),
                 ),
-                onChanged: (val) => context.read<HomeworkFormCubit>().setTitle(val),
+                child: Text(
+                  state.dueDate != null
+                      ? AppDateTimeFormatter.formatDate(
+                          state.dueDate!,
+                          locale: context.l10n.localeName,
+                        )
+                      : context.l10n.homeworkSelectDate,
+                  style: TextStyle(
+                    color: state.dueDate != null
+                        ? colors.onSurface
+                        : colors.onSurfaceVariant,
+                  ),
+                ),
               ),
-              SizedBox(height: 16.h),
-              InkWell(
-                onTap: () async {
-                  final date = await showDatePicker(
-                    context: context,
-                    initialDate: state.dueDate ?? DateTime.now().add(const Duration(days: 7)),
-                    firstDate: DateTime.now(),
-                    lastDate: DateTime.now().add(const Duration(days: 365)),
+            ),
+            SizedBox(height: 16.h),
+            InkWell(
+              onTap: () async {
+                final result =
+                    await showModalBottomSheet<CourseLessonSelectionResult>(
+                      context: context,
+                      isScrollControlled: true,
+                      backgroundColor: Colors.transparent,
+                      builder: (_) => const CourseLessonSelectionBottomSheet(),
+                    );
+                if (result != null && context.mounted) {
+                  context.read<HomeworkFormCubit>().setCourseAndLesson(
+                    course: result.course,
+                    lesson: result.lesson,
+                    courseTitle: result.courseTitle,
+                    lessonTitle: result.lessonTitle,
                   );
-                  if (date != null && context.mounted) {
-                    context.read<HomeworkFormCubit>().setDueDate(date);
-                  }
-                },
-                child: InputDecorator(
-                  decoration: InputDecoration(
-                    labelText: context.l10n.homeworkDueDate,
-                    border: const OutlineInputBorder(),
-                    suffixIcon: const Icon(Icons.calendar_today_outlined),
-                  ),
-                  child: Text(
-                    state.dueDate != null ? AppDateTimeFormatter.formatDate(state.dueDate!, locale: context.l10n.localeName) : context.l10n.homeworkSelectDate,
-                    style: TextStyle(color: state.dueDate != null ? colors.onSurface : colors.onSurfaceVariant),
-                  ),
-                ),
-              ),
-              SizedBox(height: 16.h),
-              InkWell(
-                onTap: () async {
-                  final result = await showModalBottomSheet<CourseLessonSelectionResult>(
-                    context: context,
-                    isScrollControlled: true,
-                    backgroundColor: Colors.transparent,
-                    builder: (_) => const CourseLessonSelectionBottomSheet(),
-                  );
-                  if (result != null && context.mounted) {
-                    context.read<HomeworkFormCubit>().setCourseAndLesson(
-                          course: result.course,
-                          lesson: result.lesson,
-                          courseTitle: result.courseTitle,
-                          lessonTitle: result.lessonTitle,
-                        );
-                  }
-                },
-                child: InputDecorator(
-                  decoration: InputDecoration(
-                    labelText: '${context.l10n.coursesMyCoursesTab} / ${context.l10n.courseLesson}',
-                    border: const OutlineInputBorder(),
-                    suffixIcon: const Icon(Icons.arrow_drop_down),
-                  ),
-                  child: Text(
-                    _getSelectionText(state),
-                    style: TextStyle(
-                      color: (state.course != null || state.lesson != null)
-                          ? colors.onSurface
-                          : colors.onSurfaceVariant,
-                    ),
-                  ),
-                ),
-              ),
-              SizedBox(height: 16.h),
-              TextFormField(
-                initialValue: state.instructions,
-                maxLines: 4,
+                }
+              },
+              child: InputDecorator(
                 decoration: InputDecoration(
-                  labelText: context.l10n.homeworkInstructions,
-                  hintText: context.l10n.homeworkInstructionsHint,
+                  labelText:
+                      '${context.l10n.coursesMyCoursesTab} / ${context.l10n.courseLesson}',
                   border: const OutlineInputBorder(),
+                  suffixIcon: const Icon(Icons.arrow_drop_down),
                 ),
-                onChanged: (val) => context.read<HomeworkFormCubit>().setInstructions(val),
+                child: Text(
+                  _getSelectionText(state),
+                  style: TextStyle(
+                    color: (state.course != null || state.lesson != null)
+                        ? colors.onSurface
+                        : colors.onSurfaceVariant,
+                  ),
+                ),
               ),
-              SizedBox(height: 16.h),
-              SwitchListTile(
-                contentPadding: EdgeInsets.zero,
-                title: Text(context.l10n.homeworkAllowLate),
-                value: state.allowLateSubmission,
-                onChanged: (val) => context.read<HomeworkFormCubit>().setAllowLateSubmission(val),
+            ),
+            SizedBox(height: 16.h),
+            TextFormField(
+              initialValue: state.instructions,
+              maxLines: 4,
+              decoration: InputDecoration(
+                labelText: context.l10n.homeworkInstructions,
+                hintText: context.l10n.homeworkInstructionsHint,
+                border: const OutlineInputBorder(),
               ),
-            ],
-          ),
+              onChanged: (val) =>
+                  context.read<HomeworkFormCubit>().setInstructions(val),
+            ),
+            SizedBox(height: 16.h),
+            SwitchListTile(
+              contentPadding: EdgeInsets.zero,
+              title: Text(context.l10n.homeworkAllowLate),
+              value: state.allowLateSubmission,
+              onChanged: (val) =>
+                  context.read<HomeworkFormCubit>().setAllowLateSubmission(val),
+            ),
+          ],
         ),
+      ),
     );
   }
 }

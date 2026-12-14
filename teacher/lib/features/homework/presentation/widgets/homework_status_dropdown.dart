@@ -31,7 +31,7 @@ class HomeworkStatusDropdown extends StatefulWidget {
   final ValueChanged<HomeworkPublishedFilter> onChanged;
   final String searchQuery;
   final ValueChanged<String> onSearchQueryChanged;
-  
+
   final String? selectedCourse;
   final String? selectedChapter;
   final String? selectedLesson;
@@ -56,10 +56,11 @@ class _HomeworkStatusDropdownState extends State<HomeworkStatusDropdown> {
   @override
   Widget build(BuildContext context) {
     final colors = Theme.of(context).colorScheme;
-    final hasActiveFilter = widget.value != HomeworkPublishedFilter.all || 
-                            widget.selectedCourse != null || 
-                            widget.selectedChapter != null || 
-                            widget.selectedLesson != null;
+    final hasActiveFilter =
+        widget.value != HomeworkPublishedFilter.all ||
+        widget.selectedCourse != null ||
+        widget.selectedChapter != null ||
+        widget.selectedLesson != null;
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -157,89 +158,140 @@ class _HomeworkStatusDropdownState extends State<HomeworkStatusDropdown> {
                           _StatusFilterCard(
                             label: context.l10n.homeworkFilterAll,
                             icon: Icons.view_list_outlined,
-                            selected: widget.value == HomeworkPublishedFilter.all,
-                            onTap: () => widget.onChanged(HomeworkPublishedFilter.all),
+                            selected:
+                                widget.value == HomeworkPublishedFilter.all,
+                            onTap: () =>
+                                widget.onChanged(HomeworkPublishedFilter.all),
                           ),
                           _StatusFilterCard(
                             label: context.l10n.homeworkFilterPublished,
                             icon: Icons.publish_outlined,
                             selected:
-                                widget.value == HomeworkPublishedFilter.published,
-                            onTap: () => widget.onChanged(HomeworkPublishedFilter.published),
+                                widget.value ==
+                                HomeworkPublishedFilter.published,
+                            onTap: () => widget.onChanged(
+                              HomeworkPublishedFilter.published,
+                            ),
                           ),
                           _StatusFilterCard(
                             label: context.l10n.homeworkFilterDrafts,
                             icon: Icons.drafts_outlined,
                             selected:
                                 widget.value == HomeworkPublishedFilter.drafts,
-                            onTap: () => widget.onChanged(HomeworkPublishedFilter.drafts),
+                            onTap: () => widget.onChanged(
+                              HomeworkPublishedFilter.drafts,
+                            ),
                           ),
                         ],
                       ),
                       SizedBox(height: 16.h),
-                      
+
                       _DropdownTrigger(
                         label: 'Course',
                         hint: 'Select Course',
-                        selectedTitle: widget.courses.firstWhere(
-                          (c) => c.name == widget.selectedCourse,
-                          orElse: () => const CourseModel(name: '', title: ''),
-                        ).title.isEmpty ? null : widget.courses.firstWhere(
-                          (c) => c.name == widget.selectedCourse,
-                        ).title,
+                        selectedTitle:
+                            widget.courses
+                                .firstWhere(
+                                  (c) => c.name == widget.selectedCourse,
+                                  orElse: () =>
+                                      const CourseModel(name: '', title: ''),
+                                )
+                                .title
+                                .isEmpty
+                            ? null
+                            : widget.courses
+                                  .firstWhere(
+                                    (c) => c.name == widget.selectedCourse,
+                                  )
+                                  .title,
                         isEnabled: true,
                         isLoading: widget.isLoadingCourses,
                         onTap: () => _showSelectionBottomSheet(
                           context: context,
                           title: 'Select Course',
-                          items: widget.courses.map((c) => MapEntry(c.name, c.title)).toList(),
+                          items: widget.courses
+                              .map((c) => MapEntry(c.name, c.title))
+                              .toList(),
                           selectedValue: widget.selectedCourse,
                           onSelected: widget.onCourseSelected,
                         ),
                       ),
                       SizedBox(height: 12.h),
-                      
+
                       _DropdownTrigger(
                         label: 'Chapter',
                         hint: 'Select Chapter',
-                        selectedTitle: widget.chapters.firstWhere(
-                          (c) => c.name == widget.selectedChapter,
-                          orElse: () => const ChapterSummaryModel(idx: 0, name: '', title: '', isScormPackage: 0, lessonCount: 0),
-                        ).title.isEmpty ? null : widget.chapters.firstWhere(
-                          (c) => c.name == widget.selectedChapter,
-                        ).title,
+                        selectedTitle:
+                            widget.chapters
+                                .firstWhere(
+                                  (c) => c.name == widget.selectedChapter,
+                                  orElse: () => const ChapterSummaryModel(
+                                    idx: 0,
+                                    name: '',
+                                    title: '',
+                                    isScormPackage: 0,
+                                    lessonCount: 0,
+                                  ),
+                                )
+                                .title
+                                .isEmpty
+                            ? null
+                            : widget.chapters
+                                  .firstWhere(
+                                    (c) => c.name == widget.selectedChapter,
+                                  )
+                                  .title,
                         isEnabled: widget.selectedCourse != null,
                         isLoading: widget.isLoadingChapters,
                         onTap: () => _showSelectionBottomSheet(
                           context: context,
                           title: 'Select Chapter',
-                          items: widget.chapters.map((c) => MapEntry(c.name, c.title)).toList(),
+                          items: widget.chapters
+                              .map((c) => MapEntry(c.name, c.title))
+                              .toList(),
                           selectedValue: widget.selectedChapter,
                           onSelected: widget.onChapterSelected,
                         ),
                       ),
                       SizedBox(height: 12.h),
-                      
+
                       _DropdownTrigger(
                         label: 'Lesson',
                         hint: 'Select Lesson',
-                        selectedTitle: widget.lessons.firstWhere(
-                          (c) => c.name == widget.selectedLesson,
-                          orElse: () => const LessonSummaryModel(idx: 0, name: '', title: '', includeInPreview: 0, fileType: '', icon: ''),
-                        ).title.isEmpty ? null : widget.lessons.firstWhere(
-                          (c) => c.name == widget.selectedLesson,
-                        ).title,
+                        selectedTitle:
+                            widget.lessons
+                                .firstWhere(
+                                  (c) => c.name == widget.selectedLesson,
+                                  orElse: () => const LessonSummaryModel(
+                                    idx: 0,
+                                    name: '',
+                                    title: '',
+                                    includeInPreview: 0,
+                                    fileType: '',
+                                    icon: '',
+                                  ),
+                                )
+                                .title
+                                .isEmpty
+                            ? null
+                            : widget.lessons
+                                  .firstWhere(
+                                    (c) => c.name == widget.selectedLesson,
+                                  )
+                                  .title,
                         isEnabled: widget.selectedChapter != null,
                         isLoading: widget.isLoadingLessons,
                         onTap: () => _showSelectionBottomSheet(
                           context: context,
                           title: 'Select Lesson',
-                          items: widget.lessons.map((c) => MapEntry(c.name, c.title)).toList(),
+                          items: widget.lessons
+                              .map((c) => MapEntry(c.name, c.title))
+                              .toList(),
                           selectedValue: widget.selectedLesson,
                           onSelected: widget.onLessonSelected,
                         ),
                       ),
-                      
+
                       if (hasActiveFilter) ...[
                         SizedBox(height: 16.h),
                         TextButton.icon(
@@ -271,46 +323,48 @@ class _HomeworkStatusDropdownState extends State<HomeworkStatusDropdown> {
         borderRadius: BorderRadius.vertical(top: Radius.circular(20.r)),
       ),
       builder: (context) => DraggableScrollableSheet(
-          expand: false,
-          maxChildSize: 0.9,
-          builder: (context, scrollController) => Column(
-              children: [
-                Padding(
-                  padding: EdgeInsets.all(16.r),
-                  child: Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                    children: [
-                      Text(title, style: Theme.of(context).textTheme.titleLarge),
-                      IconButton(
-                        icon: const Icon(Icons.close),
-                        onPressed: () => Navigator.pop(context),
-                      ),
-                    ],
+        expand: false,
+        maxChildSize: 0.9,
+        builder: (context, scrollController) => Column(
+          children: [
+            Padding(
+              padding: EdgeInsets.all(16.r),
+              child: Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: [
+                  Text(title, style: Theme.of(context).textTheme.titleLarge),
+                  IconButton(
+                    icon: const Icon(Icons.close),
+                    onPressed: () => Navigator.pop(context),
                   ),
-                ),
-                const Divider(height: 1),
-                Expanded(
-                  child: ListView.builder(
-                    controller: scrollController,
-                    itemCount: items.length,
-                    itemBuilder: (context, index) {
-                      final item = items[index];
-                      final isSelected = item.key == selectedValue;
-                      return ListTile(
-                        title: Text(item.value),
-                        trailing: isSelected ? const Icon(Icons.check, color: Colors.green) : null,
-                        selected: isSelected,
-                        onTap: () {
-                          Navigator.pop(context);
-                          onSelected(item.key);
-                        },
-                      );
-                    },
-                  ),
-                ),
-              ],
+                ],
+              ),
             ),
+            const Divider(height: 1),
+            Expanded(
+              child: ListView.builder(
+                controller: scrollController,
+                itemCount: items.length,
+                itemBuilder: (context, index) {
+                  final item = items[index];
+                  final isSelected = item.key == selectedValue;
+                  return ListTile(
+                    title: Text(item.value),
+                    trailing: isSelected
+                        ? const Icon(Icons.check, color: Colors.green)
+                        : null,
+                    selected: isSelected,
+                    onTap: () {
+                      Navigator.pop(context);
+                      onSelected(item.key);
+                    },
+                  );
+                },
+              ),
+            ),
+          ],
         ),
+      ),
     );
   }
 }
@@ -341,7 +395,9 @@ class _DropdownTrigger extends StatelessWidget {
       child: Container(
         padding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 12.h),
         decoration: BoxDecoration(
-          color: isEnabled ? colors.surfaceContainerLow : colors.surfaceContainerHighest.withValues(alpha: 0.5),
+          color: isEnabled
+              ? colors.surfaceContainerLow
+              : colors.surfaceContainerHighest.withValues(alpha: 0.5),
           borderRadius: BorderRadius.circular(12.r),
           border: Border.all(color: colors.outlineVariant),
         ),
@@ -351,16 +407,29 @@ class _DropdownTrigger extends StatelessWidget {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text(label, style: Theme.of(context).textTheme.bodySmall?.copyWith(color: colors.onSurfaceVariant)),
+                  Text(
+                    label,
+                    style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                      color: colors.onSurfaceVariant,
+                    ),
+                  ),
                   SizedBox(height: 4.h),
                   if (isLoading)
-                    SizedBox(height: 16.h, width: 16.h, child: const CircularProgressIndicator(strokeWidth: 2))
+                    SizedBox(
+                      height: 16.h,
+                      width: 16.h,
+                      child: const CircularProgressIndicator(strokeWidth: 2),
+                    )
                   else
                     Text(
                       selectedTitle ?? hint,
                       style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                        color: selectedTitle != null ? colors.onSurface : colors.onSurfaceVariant,
-                        fontWeight: selectedTitle != null ? FontWeight.bold : FontWeight.normal,
+                        color: selectedTitle != null
+                            ? colors.onSurface
+                            : colors.onSurfaceVariant,
+                        fontWeight: selectedTitle != null
+                            ? FontWeight.bold
+                            : FontWeight.normal,
                       ),
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
@@ -368,7 +437,10 @@ class _DropdownTrigger extends StatelessWidget {
                 ],
               ),
             ),
-            Icon(Icons.arrow_drop_down, color: isEnabled ? colors.onSurfaceVariant : colors.outline),
+            Icon(
+              Icons.arrow_drop_down,
+              color: isEnabled ? colors.onSurfaceVariant : colors.outline,
+            ),
           ],
         ),
       ),
@@ -442,4 +514,3 @@ class _StatusFilterCard extends StatelessWidget {
     );
   }
 }
-

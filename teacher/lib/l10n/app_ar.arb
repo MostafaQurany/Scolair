@@ -1069,5 +1069,6 @@
   "selectChapter": "اختر الفصل",
   "selectLesson": "اختر الدرس",
   "addQuizButton": "إضافة للدرس",
-  "addedToLessonSuccess": "تمت إضافة الاختبار للدرس بنجاح"
+  "addedToLessonSuccess": "تمت إضافة الاختبار للدرس بنجاح",
+  "minTwoOptionsRequired": "يجب إدخال خيارين على الأقل للأسئلة ذات الاختيارات."
 }

@@ -12,7 +12,7 @@ import '../../../../core/widgets/app_snack_bar.dart';
 
 import '../cubit/quizzes_cubit.dart';
 import '../cubit/quizzes_state.dart';
-import '../widgets/quiz_card.dart';
+import '../widgets/list/quiz_card.dart';
 
 class QuizzesListScreen extends StatelessWidget {
   const QuizzesListScreen({super.key});

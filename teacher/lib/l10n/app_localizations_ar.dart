@@ -2360,4 +2360,8 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get addedToLessonSuccess => 'تمت إضافة الاختبار للدرس بنجاح';
+
+  @override
+  String get minTwoOptionsRequired =>
+      'يجب إدخال خيارين على الأقل للأسئلة ذات الاختيارات.';
 }

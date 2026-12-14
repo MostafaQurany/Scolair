@@ -54,22 +54,28 @@ class HomeworkDetailsCubit extends Cubit<HomeworkDetailsState> {
         course: course,
         lesson: lesson,
         instructions: instructions,
-        allowLateSubmission: allowLateSubmission != null ? (allowLateSubmission ? 1 : 0) : null,
+        allowLateSubmission: allowLateSubmission != null
+            ? (allowLateSubmission ? 1 : 0)
+            : null,
       ),
     );
 
     switch (result) {
       case ApiSuccess(data: final updated):
-        emit(state.copyWith(
-          status: HomeworkDetailsStatus.success,
-          homework: updated,
-          isEditMode: false,
-        ));
+        emit(
+          state.copyWith(
+            status: HomeworkDetailsStatus.success,
+            homework: updated,
+            isEditMode: false,
+          ),
+        );
       case ApiFailure(error: final error):
-        emit(state.copyWith(
-          status: HomeworkDetailsStatus.failure,
-          errorMessage: error.message,
-        ));
+        emit(
+          state.copyWith(
+            status: HomeworkDetailsStatus.failure,
+            errorMessage: error.message,
+          ),
+        );
     }
   }
 
@@ -120,9 +126,19 @@ class HomeworkDetailsCubit extends Cubit<HomeworkDetailsState> {
     );
     switch (result) {
       case ApiSuccess(data: final updated):
-        emit(state.copyWith(status: HomeworkDetailsStatus.success, homework: updated));
+        emit(
+          state.copyWith(
+            status: HomeworkDetailsStatus.success,
+            homework: updated,
+          ),
+        );
       case ApiFailure(error: final error):
-        emit(state.copyWith(status: HomeworkDetailsStatus.failure, errorMessage: error.message));
+        emit(
+          state.copyWith(
+            status: HomeworkDetailsStatus.failure,
+            errorMessage: error.message,
+          ),
+        );
     }
   }
 
@@ -136,9 +152,19 @@ class HomeworkDetailsCubit extends Cubit<HomeworkDetailsState> {
     );
     switch (result) {
       case ApiSuccess(data: final updated):
-        emit(state.copyWith(status: HomeworkDetailsStatus.success, homework: updated));
+        emit(
+          state.copyWith(
+            status: HomeworkDetailsStatus.success,
+            homework: updated,
+          ),
+        );
       case ApiFailure(error: final error):
-        emit(state.copyWith(status: HomeworkDetailsStatus.failure, errorMessage: error.message));
+        emit(
+          state.copyWith(
+            status: HomeworkDetailsStatus.failure,
+            errorMessage: error.message,
+          ),
+        );
     }
   }
 
@@ -154,7 +180,12 @@ class HomeworkDetailsCubit extends Cubit<HomeworkDetailsState> {
       case ApiSuccess():
         return true;
       case ApiFailure(error: final error):
-        emit(state.copyWith(status: HomeworkDetailsStatus.failure, errorMessage: error.message));
+        emit(
+          state.copyWith(
+            status: HomeworkDetailsStatus.failure,
+            errorMessage: error.message,
+          ),
+        );
         return false;
     }
   }
@@ -177,12 +208,14 @@ class HomeworkDetailsCubit extends Cubit<HomeworkDetailsState> {
     final errors = <String>[];
     var progress = 0;
 
-    emit(state.copyWith(
-      isBatchSaving: true,
-      batchTotal: total,
-      batchProgress: 0,
-      batchErrors: const [],
-    ));
+    emit(
+      state.copyWith(
+        isBatchSaving: true,
+        batchTotal: total,
+        batchProgress: 0,
+        batchErrors: const [],
+      ),
+    );
 
     // 1. Deletions
     for (final qName in deletions) {
@@ -194,7 +227,9 @@ class HomeworkDetailsCubit extends Cubit<HomeworkDetailsState> {
         errors.add('Remove $qName: ${e.message}');
       }
       progress++;
-      emit(state.copyWith(batchProgress: progress, batchErrors: List.of(errors)));
+      emit(
+        state.copyWith(batchProgress: progress, batchErrors: List.of(errors)),
+      );
     }
 
     // 2. Additions and marks updates via update_homework
@@ -205,7 +240,10 @@ class HomeworkDetailsCubit extends Cubit<HomeworkDetailsState> {
           final inlineData = update['inline'] as Map<String, dynamic>;
           if (inlineData.containsKey('local_attachment_path')) {
             final path = inlineData.remove('local_attachment_path') as String;
-            final uploadResult = await _uploadFileUseCase(file: File(path), isPrivate: 0);
+            final uploadResult = await _uploadFileUseCase(
+              file: File(path),
+              isPrivate: 0,
+            );
             var hasError = false;
             uploadResult.when(
               success: (url) {
@@ -233,16 +271,15 @@ class HomeworkDetailsCubit extends Cubit<HomeworkDetailsState> {
         }
       }
       progress += allQuestionUpdates.length;
-      emit(state.copyWith(batchProgress: progress, batchErrors: List.of(errors)));
+      emit(
+        state.copyWith(batchProgress: progress, batchErrors: List.of(errors)),
+      );
     }
 
     // Reload fresh data
     await loadHomework(current.name);
 
-    emit(state.copyWith(
-      isBatchSaving: false,
-      batchErrors: List.of(errors),
-    ));
+    emit(state.copyWith(isBatchSaving: false, batchErrors: List.of(errors)));
   }
 
   // ── Legacy individual question methods (kept for compatibility) ───────────────
@@ -261,7 +298,12 @@ class HomeworkDetailsCubit extends Cubit<HomeworkDetailsState> {
       case ApiSuccess():
         await loadHomework(current.name);
       case ApiFailure(error: final error):
-        emit(state.copyWith(status: HomeworkDetailsStatus.failure, errorMessage: error.message));
+        emit(
+          state.copyWith(
+            status: HomeworkDetailsStatus.failure,
+            errorMessage: error.message,
+          ),
+        );
     }
   }
 
@@ -278,7 +320,12 @@ class HomeworkDetailsCubit extends Cubit<HomeworkDetailsState> {
       case ApiSuccess():
         await loadHomework(current.name);
       case ApiFailure(error: final error):
-        emit(state.copyWith(status: HomeworkDetailsStatus.failure, errorMessage: error.message));
+        emit(
+          state.copyWith(
+            status: HomeworkDetailsStatus.failure,
+            errorMessage: error.message,
+          ),
+        );
     }
   }
 

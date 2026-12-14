@@ -32,7 +32,8 @@ abstract final class AppTheme {
           : AppColors.lightBackground,
 
       actionIconTheme: ActionIconThemeData(
-        backButtonIconBuilder: (context) => const Icon(Icons.arrow_back_ios_new),
+        backButtonIconBuilder: (context) =>
+            const Icon(Icons.arrow_back_ios_new, color: AppColors.primary),
       ),
 
       appBarTheme: AppBarTheme(
@@ -192,9 +193,9 @@ abstract final class AppTheme {
   }
 
   static OutlineInputBorder _inputBorder(Color color) => OutlineInputBorder(
-      borderRadius: BorderRadius.circular(8.r),
-      borderSide: BorderSide(color: color),
-    );
+    borderRadius: BorderRadius.circular(8.r),
+    borderSide: BorderSide(color: color),
+  );
 
   static const ColorScheme _lightColorScheme = ColorScheme(
     brightness: Brightness.light,

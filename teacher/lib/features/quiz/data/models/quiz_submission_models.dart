@@ -200,5 +200,6 @@ class GradeQuizSubmissionResponseData {
   factory GradeQuizSubmissionResponseData.fromJson(Map<String, dynamic> json) =>
       _$GradeQuizSubmissionResponseDataFromJson(json);
 
-  Map<String, dynamic> toJson() => _$GradeQuizSubmissionResponseDataToJson(this);
+  Map<String, dynamic> toJson() =>
+      _$GradeQuizSubmissionResponseDataToJson(this);
 }

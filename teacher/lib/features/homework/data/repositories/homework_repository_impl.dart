@@ -58,12 +58,11 @@ class HomeworkRepositoryImpl implements HomeworkRepository {
       _getResult(() => _dataSource.duplicateHomework(id));
 
   @override
-  Future<ApiResult<HomeworkDetail>> getHomeworkDetails(
-    String homeworkName,
-  ) => _getResult(
-    () async =>
-        (await _remoteDataSource.getHomework(homeworkName)).data.toDomain(),
-  );
+  Future<ApiResult<HomeworkDetail>> getHomeworkDetails(String homeworkName) =>
+      _getResult(
+        () async =>
+            (await _remoteDataSource.getHomework(homeworkName)).data.toDomain(),
+      );
 
   @override
   Future<ApiResult<HomeworkDetail>> createHomeworkRemote(
@@ -124,9 +123,8 @@ class HomeworkRepositoryImpl implements HomeworkRepository {
   Future<ApiResult<HomeworkSubmissionDetail>> getSubmissionDetails(
     String submissionName,
   ) => _getResult(
-    () async => (await _remoteDataSource.getSubmission(
-      submissionName,
-    )).data.toDomain(),
+    () async =>
+        (await _remoteDataSource.getSubmission(submissionName)).data.toDomain(),
   );
 
   @override

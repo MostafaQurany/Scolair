@@ -218,10 +218,8 @@ class App extends StatelessWidget {
               case AppRouteNames.quizQuestions:
                 final args = settings.arguments! as QuizQuestionsScreenArgs;
                 return MaterialPageRoute(
-                  builder: (_) => QuizQuestionsScreen(
-                    cubit: args.cubit,
-                    quiz: args.quiz,
-                  ),
+                  builder: (_) =>
+                      QuizQuestionsScreen(cubit: args.cubit, quiz: args.quiz),
                 );
               case AppRouteNames.quizSubmissions:
                 return MaterialPageRoute(

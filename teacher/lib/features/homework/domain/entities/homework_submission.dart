@@ -21,8 +21,9 @@ class HomeworkSubmissionItem {
   final String? submittedOn;
   final String? studentName;
 
-  String get displayStudentName => studentName?.isNotEmpty ?? false ? studentName! : member;
-  
+  String get displayStudentName =>
+      studentName?.isNotEmpty ?? false ? studentName! : member;
+
   num get totalMarks => autoMarks + marks;
 }
 
@@ -53,7 +54,8 @@ class HomeworkSubmissionDetail {
   final String? studentName;
   final List<SubmissionQuestionDetail> questions;
 
-  String get displayStudentName => studentName?.isNotEmpty ?? false ? studentName! : member;
+  String get displayStudentName =>
+      studentName?.isNotEmpty ?? false ? studentName! : member;
 
   num get totalMarks => autoMarks + marks;
 }
@@ -79,5 +81,8 @@ class SubmissionQuestionDetail {
   final num? marksAwarded;
   final String? note;
 
-  bool get isManualGraded => type.toLowerCase() != 'choices';
+  bool get isManualGraded {
+    final t = type.toLowerCase();
+    return t.contains('open ended') || t.contains('file upload');
+  }
 }

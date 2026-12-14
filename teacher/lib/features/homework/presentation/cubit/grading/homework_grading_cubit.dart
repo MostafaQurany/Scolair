@@ -17,9 +17,7 @@ class HomeworkGradingCubit extends Cubit<HomeworkGradingState> {
   final DownloadAnswerFileUseCase _downloadUseCase;
 
   Future<void> loadSubmission(String submissionName) async {
-    emit(
-      state.copyWith(status: HomeworkGradingStatus.loading),
-    );
+    emit(state.copyWith(status: HomeworkGradingStatus.loading));
 
     final result = await _getDetailsUseCase(submissionName);
     switch (result) {
@@ -74,11 +72,7 @@ class HomeworkGradingCubit extends Cubit<HomeworkGradingState> {
     final sub = state.submission;
     if (sub == null || !state.isValidMarks()) return;
 
-    emit(
-      state.copyWith(
-        status: HomeworkGradingStatus.submitting,
-      ),
-    );
+    emit(state.copyWith(status: HomeworkGradingStatus.submitting));
 
     final questionMarksPayload = <String, GradeQuestionMarkItem>{};
     for (final q in sub.questions) {
@@ -121,11 +115,7 @@ class HomeworkGradingCubit extends Cubit<HomeworkGradingState> {
     final sub = state.submission;
     if (sub == null) return;
 
-    emit(
-      state.copyWith(
-        status: HomeworkGradingStatus.downloading,
-      ),
-    );
+    emit(state.copyWith(status: HomeworkGradingStatus.downloading));
 
     final result = await _downloadUseCase(
       submissionName: sub.name,

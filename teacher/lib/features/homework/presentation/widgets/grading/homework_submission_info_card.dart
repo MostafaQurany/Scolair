@@ -16,7 +16,10 @@ class HomeworkSubmissionInfoCard extends StatelessWidget {
     final colors = Theme.of(context).colorScheme;
     final textTheme = Theme.of(context).textTheme;
     final isGraded = submission.status.toLowerCase() == 'graded';
-    final maxScore = submission.questions.fold<num>(0, (sum, q) => sum + q.maxMarks);
+    final maxScore = submission.questions.fold<num>(
+      0,
+      (sum, q) => sum + q.maxMarks,
+    );
 
     return Card(
       elevation: 0,
@@ -44,12 +47,16 @@ class HomeworkSubmissionInfoCard extends StatelessWidget {
                     children: [
                       Text(
                         submission.displayStudentName,
-                        style: textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w700),
+                        style: textTheme.titleMedium?.copyWith(
+                          fontWeight: FontWeight.w700,
+                        ),
                       ),
                       if (submission.member != submission.displayStudentName)
                         Text(
                           submission.member,
-                          style: textTheme.bodySmall?.copyWith(color: colors.onSurfaceVariant),
+                          style: textTheme.bodySmall?.copyWith(
+                            color: colors.onSurfaceVariant,
+                          ),
                         ),
                     ],
                   ),
@@ -57,17 +64,39 @@ class HomeworkSubmissionInfoCard extends StatelessWidget {
                 if (submission.isLate)
                   Container(
                     margin: EdgeInsets.only(right: 8.r),
-                    padding: EdgeInsets.symmetric(horizontal: 8.r, vertical: 4.r),
-                    decoration: BoxDecoration(color: colors.errorContainer, borderRadius: BorderRadius.circular(4.r)),
-                    child: Text(context.l10n.homeworkLate, style: TextStyle(color: colors.error, fontSize: 11.sp, fontWeight: FontWeight.w700)),
+                    padding: EdgeInsets.symmetric(
+                      horizontal: 8.r,
+                      vertical: 4.r,
+                    ),
+                    decoration: BoxDecoration(
+                      color: colors.errorContainer,
+                      borderRadius: BorderRadius.circular(4.r),
+                    ),
+                    child: Text(
+                      context.l10n.homeworkLate,
+                      style: TextStyle(
+                        color: colors.error,
+                        fontSize: 11.sp,
+                        fontWeight: FontWeight.w700,
+                      ),
+                    ),
                   ),
                 Container(
                   padding: EdgeInsets.symmetric(horizontal: 8.r, vertical: 4.r),
                   decoration: BoxDecoration(
-                    color: isGraded ? colors.primaryContainer : colors.secondaryContainer,
+                    color: isGraded
+                        ? colors.primaryContainer
+                        : colors.secondaryContainer,
                     borderRadius: BorderRadius.circular(4.r),
                   ),
-                  child: Text(submission.status, style: TextStyle(color: isGraded ? colors.primary : colors.secondary, fontSize: 11.sp, fontWeight: FontWeight.w700)),
+                  child: Text(
+                    submission.status,
+                    style: TextStyle(
+                      color: isGraded ? colors.primary : colors.secondary,
+                      fontSize: 11.sp,
+                      fontWeight: FontWeight.w700,
+                    ),
+                  ),
                 ),
               ],
             ),
@@ -77,14 +106,26 @@ class HomeworkSubmissionInfoCard extends StatelessWidget {
               children: [
                 Text(
                   (() {
-                    final dt = AppDateTimeFormatter.tryParseApiDateTime(submission.submittedOn);
-                    return dt != null ? AppDateTimeFormatter.formatDate(dt, locale: context.l10n.localeName) : (submission.submittedOn ?? '-');
+                    final dt = AppDateTimeFormatter.tryParseApiDateTime(
+                      submission.submittedOn,
+                    );
+                    return dt != null
+                        ? AppDateTimeFormatter.formatDate(
+                            dt,
+                            locale: context.l10n.localeName,
+                          )
+                        : (submission.submittedOn ?? '-');
                   })(),
-                  style: textTheme.bodySmall?.copyWith(color: colors.onSurfaceVariant),
+                  style: textTheme.bodySmall?.copyWith(
+                    color: colors.onSurfaceVariant,
+                  ),
                 ),
                 Text(
                   '${submission.totalMarks} / $maxScore',
-                  style: textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w700, color: colors.primary),
+                  style: textTheme.titleSmall?.copyWith(
+                    fontWeight: FontWeight.w700,
+                    color: colors.primary,
+                  ),
                 ),
               ],
             ),

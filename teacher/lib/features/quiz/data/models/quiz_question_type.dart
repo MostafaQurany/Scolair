@@ -2,11 +2,17 @@ part of 'quiz_models.dart';
 
 enum ApiQuestionType {
   @JsonValue('Choices')
-  choices,
+  choices('Choices'),
   @JsonValue('User Input')
-  userInput,
+  userInput('User Input'),
   @JsonValue('Open Ended')
-  openEnded,
+  openEnded('Open Ended'),
   @JsonValue('File Upload')
-  fileUpload,
+  fileUpload('File Upload');
+
+  const ApiQuestionType(this.value);
+  final String value;
+
+  bool get isManualGraded =>
+      this == ApiQuestionType.openEnded || this == ApiQuestionType.fileUpload;
 }

@@ -1,9 +1,10 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:scolair_teacher/core/network/api_result.dart';
+import 'package:scolair_teacher/features/quiz/data/models/quiz_submission_models.dart';
+import 'package:scolair_teacher/features/quiz/data/models/request/grade_submission_request_model.dart';
+import 'package:scolair_teacher/features/quiz/domain/usecases/quiz_submissions_usecases.dart';
+import 'package:scolair_teacher/features/quiz/domain/usecases/quiz_usecases.dart';
 
-import '../../../../../core/network/api_result.dart';
-import '../../../domain/usecases/quiz_submissions_usecases.dart';
-import '../../../domain/usecases/quiz_usecases.dart';
-import '../../../data/models/quiz_submission_models.dart';
 import 'quiz_grading_state.dart';
 
 class QuizGradingCubit extends Cubit<QuizGradingState> {
@@ -27,8 +28,7 @@ class QuizGradingCubit extends Cubit<QuizGradingState> {
         final initialMarks = <String, num>{};
         for (final q in quiz.questions) {
           if (q.type?.name == 'open_ended' || q.type?.name == 'file_upload') {
-            initialMarks[q.name] =
-                0; // Default to 0, since we don't know the current marks
+            initialMarks[q.name] = 0;
           }
         }
         emit(
@@ -61,18 +61,20 @@ class QuizGradingCubit extends Cubit<QuizGradingState> {
 
     emit(state.copyWith(status: QuizGradingStatus.submitting));
 
-    final questionMarksPayload = <String, dynamic>{};
+    final marksMap = <String, double>{};
     for (final q in state.quiz!.questions) {
       if (q.type?.name == 'open_ended' || q.type?.name == 'file_upload') {
         final m = state.questionMarks[q.name] ?? 0;
-        questionMarksPayload[q.name] = {'marks': m};
+        marksMap[q.name] = m.toDouble();
       }
     }
 
-    final result = await _gradeQuizSubmissionUseCase(
+    final request = GradeSubmissionRequestModel(
       submissionName: sub.name,
-      questionMarks: questionMarksPayload,
+      questionMarks: marksMap,
     );
+
+    final result = await _gradeQuizSubmissionUseCase(request);
 
     switch (result) {
       case ApiSuccess(data: final _):

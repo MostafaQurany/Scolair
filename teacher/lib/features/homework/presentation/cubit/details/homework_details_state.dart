@@ -36,14 +36,14 @@ class HomeworkDetailsState {
     int? batchTotal,
     List<String>? batchErrors,
   }) => HomeworkDetailsState(
-      status: status ?? this.status,
-      homework: homework ?? this.homework,
-      errorMessage: errorMessage ?? this.errorMessage,
-      hasSubmissions: hasSubmissions ?? this.hasSubmissions,
-      isEditMode: isEditMode ?? this.isEditMode,
-      isBatchSaving: isBatchSaving ?? this.isBatchSaving,
-      batchProgress: batchProgress ?? this.batchProgress,
-      batchTotal: batchTotal ?? this.batchTotal,
-      batchErrors: batchErrors ?? this.batchErrors,
-    );
+    status: status ?? this.status,
+    homework: homework ?? this.homework,
+    errorMessage: errorMessage ?? this.errorMessage,
+    hasSubmissions: hasSubmissions ?? this.hasSubmissions,
+    isEditMode: isEditMode ?? this.isEditMode,
+    isBatchSaving: isBatchSaving ?? this.isBatchSaving,
+    batchProgress: batchProgress ?? this.batchProgress,
+    batchTotal: batchTotal ?? this.batchTotal,
+    batchErrors: batchErrors ?? this.batchErrors,
+  );
 }

@@ -1,10 +1,12 @@
-import '../../../../core/errors/error_handler.dart';
-import '../../../../core/network/api_result.dart';
-import '../../../../core/network/paginated_list.dart';
-import '../../domain/repositories/quiz_repository.dart';
-import '../datasources/remote/quiz_remote_datasource.dart';
-import '../models/quiz_models.dart';
-import '../models/quiz_submission_models.dart';
+import 'package:scolair_teacher/core/errors/error_handler.dart';
+import 'package:scolair_teacher/core/network/api_result.dart';
+import 'package:scolair_teacher/core/network/paginated_list.dart';
+import 'package:scolair_teacher/features/quiz/data/datasources/remote/quiz_remote_datasource.dart';
+import 'package:scolair_teacher/features/quiz/data/models/quiz_models.dart';
+import 'package:scolair_teacher/features/quiz/data/models/quiz_submission_models.dart';
+import 'package:scolair_teacher/features/quiz/data/models/request/grade_submission_request_model.dart';
+import 'package:scolair_teacher/features/quiz/data/models/request/save_quiz_request_model.dart';
+import 'package:scolair_teacher/features/quiz/domain/repositories/quiz_repository.dart';
 
 class QuizRepositoryImpl implements QuizRepository {
   const QuizRepositoryImpl(this._remoteDataSource);
@@ -19,44 +21,6 @@ class QuizRepositoryImpl implements QuizRepository {
       return ApiFailure(ErrorHandler.handle(e));
     }
   }
-
-  // --- Questions ---
-
-  @override
-  Future<ApiResult<PaginatedList<QuestionModel>>> listQuestions({
-    String? type,
-    int start = 0,
-    int pageSize = 30,
-  }) => _getResult(
-    () async => (await _remoteDataSource.listQuestions(
-      type: type,
-      start: start,
-      pageSize: pageSize,
-    )).data,
-  );
-
-  @override
-  Future<ApiResult<QuestionModel>> getQuestion(String questionName) =>
-      _getResult(
-        () async => (await _remoteDataSource.getQuestion(questionName)).data,
-      );
-
-  @override
-  Future<ApiResult<QuestionModel>> createQuestion(Map<String, dynamic> body) =>
-      _getResult(
-        () async => (await _remoteDataSource.createQuestion(body)).data,
-      );
-
-  @override
-  Future<ApiResult<QuestionModel>> updateQuestion(Map<String, dynamic> body) =>
-      _getResult(
-        () async => (await _remoteDataSource.updateQuestion(body)).data,
-      );
-
-  @override
-  Future<ApiResult<void>> deleteQuestion(String questionName) => _getResult(
-    () => _remoteDataSource.deleteQuestion({'question': questionName}),
-  );
 
   // --- Quizzes ---
 
@@ -76,12 +40,16 @@ class QuizRepositoryImpl implements QuizRepository {
       _getResult(() async => (await _remoteDataSource.getQuiz(quizName)).data);
 
   @override
-  Future<ApiResult<QuizModel>> createQuiz(Map<String, dynamic> body) =>
-      _getResult(() async => (await _remoteDataSource.createQuiz(body)).data);
+  Future<ApiResult<QuizModel>> createQuiz(SaveQuizRequestModel request) =>
+      _getResult(
+        () async => (await _remoteDataSource.createQuiz(request.toJson())).data,
+      );
 
   @override
-  Future<ApiResult<QuizModel>> updateQuiz(Map<String, dynamic> body) =>
-      _getResult(() async => (await _remoteDataSource.updateQuiz(body)).data);
+  Future<ApiResult<QuizModel>> updateQuiz(SaveQuizRequestModel request) =>
+      _getResult(
+        () async => (await _remoteDataSource.updateQuiz(request.toJson())).data,
+      );
 
   @override
   Future<ApiResult<void>> deleteQuiz(String quizName) =>
@@ -165,14 +133,12 @@ class QuizRepositoryImpl implements QuizRepository {
   });
 
   @override
-  Future<ApiResult<GradeQuizSubmissionResponseData>> gradeQuizSubmission({
-    required String submissionName,
-    required Map<String, dynamic> questionMarks,
-  }) => _getResult(() async {
-    final response = await _remoteDataSource.gradeQuizSubmission({
-      'submission': submissionName,
-      'question_marks': questionMarks,
-    });
+  Future<ApiResult<GradeQuizSubmissionResponseData>> gradeQuizSubmission(
+    GradeSubmissionRequestModel request,
+  ) => _getResult(() async {
+    final response = await _remoteDataSource.gradeQuizSubmission(
+      request.toJson(),
+    );
     return response;
   });
 }

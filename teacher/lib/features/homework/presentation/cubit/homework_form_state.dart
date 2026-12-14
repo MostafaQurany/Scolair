@@ -33,7 +33,10 @@ class HomeworkFormState {
 
   bool get isEditing => editingHomeworkName != null;
 
-  bool get isFormValid => title.trim().isNotEmpty && dueDate != null && (lesson != null || course != null);
+  bool get isFormValid =>
+      title.trim().isNotEmpty &&
+      dueDate != null &&
+      (lesson != null || course != null);
 
   HomeworkFormState copyWith({
     HomeworkFormStatus? status,
@@ -51,18 +54,18 @@ class HomeworkFormState {
     bool? allowLateSubmission,
     String? errorMessage,
   }) => HomeworkFormState(
-      status: status ?? this.status,
-      editingHomeworkName: editingHomeworkName ?? this.editingHomeworkName,
-      createdHomeworkName: createdHomeworkName ?? this.createdHomeworkName,
-      title: title ?? this.title,
-      dueDate: dueDate ?? this.dueDate,
-      course: course ?? this.course,
-      courseTitle: courseTitle ?? this.courseTitle,
-      lesson: lesson ?? this.lesson,
-      lessonTitle: lessonTitle ?? this.lessonTitle,
-      batch: clearBatch ? null : (batch ?? this.batch),
-      instructions: instructions ?? this.instructions,
-      allowLateSubmission: allowLateSubmission ?? this.allowLateSubmission,
-      errorMessage: errorMessage ?? this.errorMessage,
-    );
+    status: status ?? this.status,
+    editingHomeworkName: editingHomeworkName ?? this.editingHomeworkName,
+    createdHomeworkName: createdHomeworkName ?? this.createdHomeworkName,
+    title: title ?? this.title,
+    dueDate: dueDate ?? this.dueDate,
+    course: course ?? this.course,
+    courseTitle: courseTitle ?? this.courseTitle,
+    lesson: lesson ?? this.lesson,
+    lessonTitle: lessonTitle ?? this.lessonTitle,
+    batch: clearBatch ? null : (batch ?? this.batch),
+    instructions: instructions ?? this.instructions,
+    allowLateSubmission: allowLateSubmission ?? this.allowLateSubmission,
+    errorMessage: errorMessage ?? this.errorMessage,
+  );
 }

@@ -33,11 +33,7 @@ class HomeworkSegmentBar extends StatelessWidget {
         color: colorScheme.surfaceContainer,
         borderRadius: BorderRadius.circular(16.r),
         boxShadow: const [
-          BoxShadow(
-            blurRadius: 8,
-            offset: Offset(0, 2),
-            color: Colors.black12,
-          ),
+          BoxShadow(blurRadius: 8, offset: Offset(0, 2), color: Colors.black12),
         ],
       ),
       child: SingleChildScrollView(
@@ -90,8 +86,8 @@ class HomeworkSegmentBar extends StatelessWidget {
     required String label,
     required IconData icon,
   }) => ButtonSegment<int>(
-      value: index,
-      label: Text(label, overflow: TextOverflow.ellipsis, maxLines: 1),
-      icon: Icon(icon, size: 16.r),
-    );
+    value: index,
+    label: Text(label, overflow: TextOverflow.ellipsis, maxLines: 1),
+    icon: Icon(icon, size: 16.r),
+  );
 }

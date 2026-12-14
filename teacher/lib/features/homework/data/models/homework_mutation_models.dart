@@ -58,7 +58,8 @@ class CreateHomeworkQuestionItemData {
   final String? questionName;
   final Map<String, dynamic>? inlineQuestion;
 
-  String get displayName => questionName ?? inlineQuestion?['title']?.toString() ?? 'Question';
+  String get displayName =>
+      questionName ?? inlineQuestion?['title']?.toString() ?? 'Question';
 
   Map<String, dynamic> toJson() {
     final map = <String, dynamic>{'marks': marks};

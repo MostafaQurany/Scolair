@@ -3,7 +3,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../../../core/di/dependency_injection.dart';
 import '../cubit/quiz_details_cubit.dart';
-import '../widgets/quiz_details_body.dart';
+import '../widgets/details/quiz_details_body.dart';
 
 class QuizDetailsScreen extends StatelessWidget {
   const QuizDetailsScreen({required this.quizName, super.key});

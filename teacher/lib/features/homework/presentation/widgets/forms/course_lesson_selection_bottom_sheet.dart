@@ -364,7 +364,8 @@ class _CourseLessonSelectionBottomSheetState
     BuildContext context, {
     required IconData icon,
     required String title,
-    required VoidCallback onTap, String? subtitle,
+    required VoidCallback onTap,
+    String? subtitle,
     bool isLastStep = false,
   }) {
     final colors = Theme.of(context).colorScheme;

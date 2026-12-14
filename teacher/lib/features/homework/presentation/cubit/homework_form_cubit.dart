@@ -9,7 +9,7 @@ import 'homework_form_state.dart';
 
 class HomeworkFormCubit extends Cubit<HomeworkFormState> {
   HomeworkFormCubit(this._createRemoteUseCase, this._updateRemoteUseCase)
-      : super(const HomeworkFormState());
+    : super(const HomeworkFormState());
 
   final CreateHomeworkRemoteUseCase _createRemoteUseCase;
   final UpdateHomeworkRemoteUseCase _updateRemoteUseCase;
@@ -35,7 +35,8 @@ class HomeworkFormCubit extends Cubit<HomeworkFormState> {
 
   void setDueDate(DateTime val) => emit(state.copyWith(dueDate: val));
 
-  void setLesson(String? val) => emit(state.copyWith(lesson: val, clearBatch: true));
+  void setLesson(String? val) =>
+      emit(state.copyWith(lesson: val, clearBatch: true));
 
   void setBatch(String? val) => emit(state.copyWith(batch: val));
 
@@ -80,12 +81,19 @@ class HomeworkFormCubit extends Cubit<HomeworkFormState> {
       final result = await _updateRemoteUseCase(request);
       switch (result) {
         case ApiSuccess(data: final detail):
-          emit(state.copyWith(
-            status: HomeworkFormStatus.success,
-            createdHomeworkName: detail.name,
-          ));
+          emit(
+            state.copyWith(
+              status: HomeworkFormStatus.success,
+              createdHomeworkName: detail.name,
+            ),
+          );
         case ApiFailure(error: final error):
-          emit(state.copyWith(status: HomeworkFormStatus.failure, errorMessage: error.message));
+          emit(
+            state.copyWith(
+              status: HomeworkFormStatus.failure,
+              errorMessage: error.message,
+            ),
+          );
       }
     } else {
       final request = CreateHomeworkRequestData(
@@ -101,12 +109,19 @@ class HomeworkFormCubit extends Cubit<HomeworkFormState> {
       final result = await _createRemoteUseCase(request);
       switch (result) {
         case ApiSuccess(data: final detail):
-          emit(state.copyWith(
-            status: HomeworkFormStatus.success,
-            createdHomeworkName: detail.name,
-          ));
+          emit(
+            state.copyWith(
+              status: HomeworkFormStatus.success,
+              createdHomeworkName: detail.name,
+            ),
+          );
         case ApiFailure(error: final error):
-          emit(state.copyWith(status: HomeworkFormStatus.failure, errorMessage: error.message));
+          emit(
+            state.copyWith(
+              status: HomeworkFormStatus.failure,
+              errorMessage: error.message,
+            ),
+          );
       }
     }
   }

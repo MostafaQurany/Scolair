@@ -102,7 +102,9 @@ class HomeworkListState {
     errorSerial: errorSerial ?? this.errorSerial,
     searchQuery: searchQuery ?? this.searchQuery,
     selectedCourse: clearCourse ? null : selectedCourse ?? this.selectedCourse,
-    selectedChapter: clearChapter ? null : selectedChapter ?? this.selectedChapter,
+    selectedChapter: clearChapter
+        ? null
+        : selectedChapter ?? this.selectedChapter,
     selectedLesson: clearLesson ? null : selectedLesson ?? this.selectedLesson,
     courses: courses ?? this.courses,
     chapters: chapters ?? this.chapters,

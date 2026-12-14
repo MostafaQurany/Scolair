@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "152982235715",
+    "project_id": "lms-dev-60021",
+    "storage_bucket": "lms-dev-60021.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:152982235715:android:fb8fe39d3bafb260fc02f6",
+        "android_client_info": {
+          "package_name": "com.scolair.scolair_teacher"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyDv7hfiC4w4gGYJT4FF7I-TK0b3sb9vVIw"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

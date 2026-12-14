@@ -39,9 +39,8 @@ class HomeworkListCubit extends Cubit<HomeworkListState> {
     emit(state.copyWith(isLoadingCourses: true));
     final result = await _coursesRepository.listCourses(pageSize: 300);
     result.when(
-      success: (page) => emit(
-        state.copyWith(courses: page.items, isLoadingCourses: false),
-      ),
+      success: (page) =>
+          emit(state.copyWith(courses: page.items, isLoadingCourses: false)),
       failure: (_) => emit(state.copyWith(isLoadingCourses: false)),
     );
   }
@@ -62,7 +61,10 @@ class HomeworkListCubit extends Cubit<HomeworkListState> {
 
     if (course != null) {
       emit(state.copyWith(isLoadingChapters: true));
-      final result = await _coursesRepository.getChapters(course, pageSize: 300);
+      final result = await _coursesRepository.getChapters(
+        course,
+        pageSize: 300,
+      );
       result.when(
         success: (page) => emit(
           state.copyWith(chapters: page.items, isLoadingChapters: false),
@@ -86,11 +88,13 @@ class HomeworkListCubit extends Cubit<HomeworkListState> {
 
     if (chapter != null) {
       emit(state.copyWith(isLoadingLessons: true));
-      final result = await _coursesRepository.getLessons(chapter, pageSize: 300);
+      final result = await _coursesRepository.getLessons(
+        chapter,
+        pageSize: 300,
+      );
       result.when(
-        success: (page) => emit(
-          state.copyWith(lessons: page.items, isLoadingLessons: false),
-        ),
+        success: (page) =>
+            emit(state.copyWith(lessons: page.items, isLoadingLessons: false)),
         failure: (_) => emit(state.copyWith(isLoadingLessons: false)),
       );
     }
@@ -98,12 +102,7 @@ class HomeworkListCubit extends Cubit<HomeworkListState> {
 
   Future<void> selectLesson(String? lesson) async {
     if (lesson == state.selectedLesson) return;
-    emit(
-      state.copyWith(
-        selectedLesson: lesson,
-        clearLesson: lesson == null,
-      ),
-    );
+    emit(state.copyWith(selectedLesson: lesson, clearLesson: lesson == null));
     await _loadFirstPage(refresh: false);
   }
 

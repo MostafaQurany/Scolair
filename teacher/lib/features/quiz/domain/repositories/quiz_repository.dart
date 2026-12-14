@@ -1,29 +1,20 @@
-import '../../../../core/network/api_result.dart';
-import '../../../../core/network/paginated_list.dart';
-import '../../data/models/quiz_models.dart';
-import '../../data/models/quiz_submission_models.dart';
+import 'package:scolair_teacher/core/network/api_result.dart';
+import 'package:scolair_teacher/core/network/paginated_list.dart';
+import 'package:scolair_teacher/features/quiz/data/models/quiz_models.dart';
+import 'package:scolair_teacher/features/quiz/data/models/quiz_submission_models.dart';
+import 'package:scolair_teacher/features/quiz/data/models/request/grade_submission_request_model.dart';
+import 'package:scolair_teacher/features/quiz/data/models/request/save_quiz_request_model.dart';
 
 /// Quiz feature repository contract.
 abstract class QuizRepository {
-  // Questions
-  Future<ApiResult<PaginatedList<QuestionModel>>> listQuestions({
-    String? type,
-    int start = 0,
-    int pageSize = 30,
-  });
-  Future<ApiResult<QuestionModel>> getQuestion(String questionName);
-  Future<ApiResult<QuestionModel>> createQuestion(Map<String, dynamic> body);
-  Future<ApiResult<QuestionModel>> updateQuestion(Map<String, dynamic> body);
-  Future<ApiResult<void>> deleteQuestion(String questionName);
-
   // Quizzes
   Future<ApiResult<PaginatedList<QuizSummaryModel>>> listQuizzes({
     int start = 0,
     int pageSize = 30,
   });
   Future<ApiResult<QuizModel>> getQuiz(String quizName);
-  Future<ApiResult<QuizModel>> createQuiz(Map<String, dynamic> body);
-  Future<ApiResult<QuizModel>> updateQuiz(Map<String, dynamic> body);
+  Future<ApiResult<QuizModel>> createQuiz(SaveQuizRequestModel request);
+  Future<ApiResult<QuizModel>> updateQuiz(SaveQuizRequestModel request);
   Future<ApiResult<void>> deleteQuiz(String quizName);
 
   // Quiz-Question link
@@ -54,8 +45,7 @@ abstract class QuizRepository {
     int pageSize = 30,
   });
 
-  Future<ApiResult<GradeQuizSubmissionResponseData>> gradeQuizSubmission({
-    required String submissionName,
-    required Map<String, dynamic> questionMarks,
-  });
+  Future<ApiResult<GradeQuizSubmissionResponseData>> gradeQuizSubmission(
+    GradeSubmissionRequestModel request,
+  );
 }

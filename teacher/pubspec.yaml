@@ -60,6 +60,8 @@ dependencies:
   better_player_plus: ^1.2.1
   pdfx: ^2.9.0
   flutter_svg: ^2.3.0
+  firebase_core: ^4.14.0
+  firebase_messaging: ^16.6.0
 
 dev_dependencies:
   flutter_test:

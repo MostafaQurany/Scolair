@@ -9,8 +9,9 @@ class QuizSummaryModel {
     this.showAnswers = 1,
     this.showSubmissionHistory = 0,
     this.totalMarks = 0,
-    this.passingPercentage = 0,
+    this.passingPercentage = 50,
     this.duration,
+    this.dueDate,
     this.shuffleQuestions = 0,
     this.limitQuestionsTo = 0,
     this.enableNegativeMarking = 0,
@@ -41,6 +42,8 @@ class QuizSummaryModel {
   final int passingPercentage;
   @JsonKey(fromJson: _nullableStringFromJson)
   final String? duration;
+  @JsonKey(name: 'due_date', fromJson: _nullableStringFromJson)
+  final String? dueDate;
   @JsonKey(name: 'shuffle_questions', fromJson: _intFromJson)
   final int shuffleQuestions;
   @JsonKey(name: 'limit_questions_to', fromJson: _intFromJson)

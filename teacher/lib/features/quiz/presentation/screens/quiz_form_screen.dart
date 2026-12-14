@@ -1,15 +1,15 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:flutter_screenutil_plus/flutter_screenutil_plus.dart';
 
 import '../../../../core/di/dependency_injection.dart';
-import '../../../../core/extensions/adaptive_layout_extension.dart';
 import '../../../../core/localization/localization_extension.dart';
 import '../../../../core/widgets/app_snack_bar.dart';
 import '../../data/models/quiz_models.dart';
+import '../../data/models/request/save_quiz_request_model.dart';
 import '../cubit/quiz_form_cubit.dart';
 import '../cubit/quiz_form_state.dart';
-import '../widgets/quiz_section_card.dart';
+import '../widgets/forms/duration_picker_sheet.dart';
+import '../widgets/forms/quiz_form_body.dart';
 
 class QuizFormScreen extends StatefulWidget {
   const QuizFormScreen({this.editingQuiz, super.key});
@@ -23,11 +23,13 @@ class QuizFormScreen extends StatefulWidget {
 class _QuizFormScreenState extends State<QuizFormScreen> {
   final _formKey = GlobalKey<FormState>();
   late final TextEditingController _titleController;
-  late final TextEditingController _passingPercentageController;
-  late final TextEditingController _maxAttemptsController;
-  late final TextEditingController _durationController;
-  late final TextEditingController _marksToCutController;
-  late final TextEditingController _limitQuestionsToController;
+  int _passingPercentage = 50;
+  int _maxAttempts = 0;
+  int _durationMinutes = 0;
+  DateTime? _dueDate;
+  String? _dueDateError;
+  int _marksToCut = 1;
+  int _limitQuestionsTo = 0;
   bool _showAnswers = true;
   bool _shuffleQuestions = false;
   bool _enableNegativeMarking = false;
@@ -39,61 +41,102 @@ class _QuizFormScreenState extends State<QuizFormScreen> {
     super.initState();
     final quiz = widget.editingQuiz;
     _titleController = TextEditingController(text: quiz?.title ?? '');
-    _passingPercentageController = TextEditingController(
-      text: (quiz?.passingPercentage ?? 50).toString(),
-    );
-    _maxAttemptsController = TextEditingController(
-      text: (quiz?.maxAttempts ?? 0).toString(),
-    );
-    _durationController = TextEditingController(text: quiz?.duration ?? '');
-    _marksToCutController = TextEditingController(
-      text: (quiz?.marksToCut ?? 1).toString(),
-    );
-    _limitQuestionsToController = TextEditingController(
-      text: (quiz?.limitQuestionsTo ?? 0).toString(),
-    );
+    _passingPercentage = quiz?.passingPercentage ?? 50;
+    _maxAttempts = quiz?.maxAttempts ?? 0;
+    _durationMinutes = _parseDuration(quiz?.duration);
+    _dueDate = quiz?.dueDate != null ? DateTime.tryParse(quiz!.dueDate!) : null;
+    _marksToCut = quiz?.marksToCut ?? 1;
+    _limitQuestionsTo = quiz?.limitQuestionsTo ?? 0;
     _showAnswers = (quiz?.showAnswers ?? 1) == 1;
     _shuffleQuestions = (quiz?.shuffleQuestions ?? 0) == 1;
     _enableNegativeMarking = (quiz?.enableNegativeMarking ?? 0) == 1;
   }
 
+  int _parseDuration(String? durStr) {
+    if (durStr == null || durStr.trim().isEmpty) return 0;
+    final match = RegExp(r'\d+').firstMatch(durStr);
+    if (match != null) {
+      return int.tryParse(match.group(0)!) ?? 0;
+    }
+    return 0;
+  }
+
   @override
   void dispose() {
     _titleController.dispose();
-    _passingPercentageController.dispose();
-    _maxAttemptsController.dispose();
-    _durationController.dispose();
-    _marksToCutController.dispose();
-    _limitQuestionsToController.dispose();
     super.dispose();
   }
 
+  Future<void> _pickDueDate(BuildContext context) async {
+    final now = DateTime.now();
+    final initialDate = _dueDate ?? now.add(const Duration(days: 7));
+    final pickedDate = await showDatePicker(
+      context: context,
+      initialDate: initialDate.isBefore(now) ? now : initialDate,
+      firstDate: now,
+      lastDate: now.add(const Duration(days: 365)),
+    );
+
+    if (pickedDate != null && context.mounted) {
+      final initialTime = TimeOfDay.fromDateTime(_dueDate ?? now);
+      final pickedTime = await showTimePicker(
+        context: context,
+        initialTime: initialTime,
+      );
+
+      if (context.mounted) {
+        final time = pickedTime ?? const TimeOfDay(hour: 23, minute: 59);
+        setState(() {
+          _dueDate = DateTime(
+            pickedDate.year,
+            pickedDate.month,
+            pickedDate.day,
+            time.hour,
+            time.minute,
+          );
+          _dueDateError = null;
+        });
+      }
+    }
+  }
+
+  Future<void> _pickDuration(BuildContext context) async {
+    final result = await DurationPickerSheet.show(context, _durationMinutes);
+    if (result != null && mounted) {
+      setState(() => _durationMinutes = result);
+    }
+  }
+
   void _submit(BuildContext context) {
+    if (_dueDate == null) {
+      setState(() {
+        _dueDateError = context.l10n.questionRequiredLabel;
+      });
+      AppSnackBar.showError(context, context.l10n.questionRequiredLabel);
+      return;
+    }
+
     if (!_formKey.currentState!.validate()) return;
 
-    final body = <String, dynamic>{
-      'title': _titleController.text.trim(),
-      'passing_percentage':
-          int.tryParse(_passingPercentageController.text) ?? 50,
-      'max_attempts': int.tryParse(_maxAttemptsController.text) ?? 0,
-      'show_answers': _showAnswers ? 1 : 0,
-      'shuffle_questions': _shuffleQuestions ? 1 : 0,
-      'enable_negative_marking': _enableNegativeMarking ? 1 : 0,
-      'marks_to_cut': int.tryParse(_marksToCutController.text) ?? 1,
-      'limit_questions_to': int.tryParse(_limitQuestionsToController.text) ?? 0,
-    };
-
-    final duration = _durationController.text.trim();
-    if (duration.isNotEmpty) {
-      body['duration'] = duration;
-    }
+    final request = SaveQuizRequestModel(
+      quiz: _isEditing ? widget.editingQuiz!.name : null,
+      title: _titleController.text.trim(),
+      passingPercentage: _passingPercentage,
+      maxAttempts: _maxAttempts,
+      showAnswers: _showAnswers,
+      shuffleQuestions: _shuffleQuestions,
+      enableNegativeMarking: _enableNegativeMarking,
+      marksToCut: _marksToCut,
+      limitQuestionsTo: _limitQuestionsTo,
+      dueDate: _dueDate!,
+      durationMinutes: _durationMinutes,
+    );
 
     final cubit = context.read<QuizFormCubit>();
     if (_isEditing) {
-      body['quiz'] = widget.editingQuiz!.name;
-      cubit.updateQuiz(body);
+      cubit.updateQuiz(request);
     } else {
-      cubit.createQuiz(body);
+      cubit.createQuiz(request);
     }
   }
 
@@ -103,11 +146,10 @@ class _QuizFormScreenState extends State<QuizFormScreen> {
     child: Builder(
       builder: (context) => Scaffold(
         appBar: AppBar(
+          leading: BackButton(color: Theme.of(context).colorScheme.primary),
           title: Text(
             _isEditing
-                ? context
-                      .l10n
-                      .quizCreateTitle // or edit title if available
+                ? context.l10n.quizCreateTitle
                 : context.l10n.quizCreateTitle,
           ),
         ),
@@ -127,23 +169,34 @@ class _QuizFormScreenState extends State<QuizFormScreen> {
               orElse: () => false,
             );
 
-            return _QuizFormBody(
+            return QuizFormBody(
               formKey: _formKey,
               titleController: _titleController,
-              passingPercentageController: _passingPercentageController,
-              maxAttemptsController: _maxAttemptsController,
-              durationController: _durationController,
-              marksToCutController: _marksToCutController,
-              limitQuestionsToController: _limitQuestionsToController,
+              passingPercentage: _passingPercentage,
+              maxAttempts: _maxAttempts,
+              durationMinutes: _durationMinutes,
+              dueDate: _dueDate,
+              dueDateError: _dueDateError,
+              marksToCut: _marksToCut,
+              limitQuestionsTo: _limitQuestionsTo,
               showAnswers: _showAnswers,
               shuffleQuestions: _shuffleQuestions,
               enableNegativeMarking: _enableNegativeMarking,
+              isLoading: isLoading,
+              isEditing: _isEditing,
+              onPassingPercentageChanged: (v) =>
+                  setState(() => _passingPercentage = v),
+              onMaxAttemptsChanged: (v) => setState(() => _maxAttempts = v),
+              onLimitQuestionsToChanged: (v) =>
+                  setState(() => _limitQuestionsTo = v),
+              onMarksToCutChanged: (v) => setState(() => _marksToCut = v),
+              onPickDueDate: () => _pickDueDate(context),
+              onPickDuration: () => _pickDuration(context),
               onShowAnswersChanged: (v) => setState(() => _showAnswers = v),
               onShuffleQuestionsChanged: (v) =>
                   setState(() => _shuffleQuestions = v),
               onNegativeMarkingChanged: (v) =>
                   setState(() => _enableNegativeMarking = v),
-              isLoading: isLoading,
               onSubmit: () => _submit(context),
             );
           },
@@ -151,223 +204,4 @@ class _QuizFormScreenState extends State<QuizFormScreen> {
       ),
     ),
   );
-}
-
-class _QuizFormBody extends StatelessWidget {
-  const _QuizFormBody({
-    required this.formKey,
-    required this.titleController,
-    required this.passingPercentageController,
-    required this.maxAttemptsController,
-    required this.durationController,
-    required this.marksToCutController,
-    required this.limitQuestionsToController,
-    required this.showAnswers,
-    required this.shuffleQuestions,
-    required this.enableNegativeMarking,
-    required this.onShowAnswersChanged,
-    required this.onShuffleQuestionsChanged,
-    required this.onNegativeMarkingChanged,
-    required this.isLoading,
-    required this.onSubmit,
-  });
-
-  final GlobalKey<FormState> formKey;
-  final TextEditingController titleController;
-  final TextEditingController passingPercentageController;
-  final TextEditingController maxAttemptsController;
-  final TextEditingController durationController;
-  final TextEditingController marksToCutController;
-  final TextEditingController limitQuestionsToController;
-  final bool showAnswers;
-  final bool shuffleQuestions;
-  final bool enableNegativeMarking;
-  final ValueChanged<bool> onShowAnswersChanged;
-  final ValueChanged<bool> onShuffleQuestionsChanged;
-  final ValueChanged<bool> onNegativeMarkingChanged;
-  final bool isLoading;
-  final VoidCallback onSubmit;
-
-  @override
-  Widget build(BuildContext context) {
-    final isTablet = context.isTabletLayout;
-    final pad = isTablet ? 24.0.w : 16.0.w;
-
-    return Form(
-      key: formKey,
-      child: Column(
-        children: [
-          Expanded(
-            child: ListView(
-              padding: EdgeInsets.symmetric(horizontal: pad, vertical: 16.h),
-              children: [
-                if (isTablet)
-                  _tabletLayout(context)
-                else
-                  _mobileLayout(context),
-              ],
-            ),
-          ),
-          _BottomAction(isLoading: isLoading, onSubmit: onSubmit),
-        ],
-      ),
-    );
-  }
-
-  Widget _mobileLayout(BuildContext context) => Column(
-    children: [
-      _buildGeneralSection(context),
-      SizedBox(height: 16.h),
-      _buildGradingSection(context),
-      SizedBox(height: 16.h),
-      _buildBehaviorSection(context),
-    ],
-  );
-
-  Widget _tabletLayout(BuildContext context) => Row(
-    crossAxisAlignment: CrossAxisAlignment.start,
-    children: [
-      Expanded(
-        flex: 5,
-        child: Column(
-          children: [
-            _buildGeneralSection(context),
-            SizedBox(height: 16.h),
-            _buildBehaviorSection(context),
-          ],
-        ),
-      ),
-      SizedBox(width: 16.w),
-      Expanded(flex: 4, child: _buildGradingSection(context)),
-    ],
-  );
-
-  Widget _buildGeneralSection(BuildContext context) => QuizSectionCard(
-    title: context.l10n.quizGeneralDetails,
-    children: [
-      TextFormField(
-        controller: titleController,
-        decoration: InputDecoration(labelText: context.l10n.quizTitleLabel),
-        validator: (value) {
-          if (value == null || value.trim().isEmpty) {
-            return context.l10n.quizTitleRequired;
-          }
-          return null;
-        },
-      ),
-      SizedBox(height: 14.h),
-      TextFormField(
-        controller: durationController,
-        keyboardType: TextInputType.number,
-        decoration: InputDecoration(
-          labelText: context.l10n.quizDurationLabel,
-          hintText: context.l10n.quizDurationHint,
-        ),
-      ),
-    ],
-  );
-
-  Widget _buildGradingSection(BuildContext context) => QuizSectionCard(
-    title: context.l10n.quizGradingLimits,
-    children: [
-      TextFormField(
-        controller: passingPercentageController,
-        keyboardType: TextInputType.number,
-        decoration: InputDecoration(
-          labelText: context.l10n.quizPassingPercentage,
-          suffixText: '%',
-        ),
-      ),
-      SizedBox(height: 14.h),
-      TextFormField(
-        controller: maxAttemptsController,
-        keyboardType: TextInputType.number,
-        decoration: InputDecoration(
-          labelText: context.l10n.quizMaxAttempts,
-          helperText: context.l10n.quizMaxAttemptsHelper,
-        ),
-      ),
-      SizedBox(height: 14.h),
-      TextFormField(
-        controller: limitQuestionsToController,
-        keyboardType: TextInputType.number,
-        decoration: InputDecoration(
-          labelText: context.l10n.quizLimitQuestions,
-          helperText: context.l10n.quizLimitQuestionsHelper,
-        ),
-      ),
-    ],
-  );
-
-  Widget _buildBehaviorSection(BuildContext context) => QuizSectionCard(
-    title: context.l10n.quizBehavior,
-    children: [
-      SwitchListTile(
-        contentPadding: EdgeInsets.zero,
-        title: Text(context.l10n.quizShowAnswers),
-        value: showAnswers,
-        onChanged: onShowAnswersChanged,
-      ),
-      SwitchListTile(
-        contentPadding: EdgeInsets.zero,
-        title: Text(context.l10n.quizShuffleQuestions),
-        value: shuffleQuestions,
-        onChanged: onShuffleQuestionsChanged,
-      ),
-      SwitchListTile(
-        contentPadding: EdgeInsets.zero,
-        title: Text(context.l10n.quizEnableNegativeMarking),
-        value: enableNegativeMarking,
-        onChanged: onNegativeMarkingChanged,
-      ),
-      if (enableNegativeMarking)
-        Padding(
-          padding: EdgeInsets.only(top: 14.h),
-          child: TextFormField(
-            controller: marksToCutController,
-            keyboardType: TextInputType.number,
-            decoration: InputDecoration(labelText: context.l10n.quizMarksToCut),
-          ),
-        ),
-    ],
-  );
-}
-
-class _BottomAction extends StatelessWidget {
-  const _BottomAction({required this.isLoading, required this.onSubmit});
-
-  final bool isLoading;
-  final VoidCallback onSubmit;
-
-  @override
-  Widget build(BuildContext context) {
-    final bottomPadding = MediaQuery.of(context).padding.bottom;
-    final colorScheme = Theme.of(context).colorScheme;
-
-    return Container(
-      padding: EdgeInsets.fromLTRB(16.w, 12.h, 16.w, 14.h + bottomPadding),
-      decoration: BoxDecoration(
-        color: colorScheme.surface,
-        border: Border(
-          top: BorderSide(
-            color: colorScheme.outlineVariant.withValues(alpha: 0.4),
-          ),
-        ),
-      ),
-      child: FilledButton(
-        onPressed: isLoading ? null : onSubmit,
-        style: FilledButton.styleFrom(minimumSize: Size(double.infinity, 52.h)),
-        child: isLoading
-            ? SizedBox(
-                height: 20.h,
-                width: 20.w,
-                child: const CircularProgressIndicator(
-                  strokeWidth: 2,
-                  color: Colors.white,
-                ),
-              )
-            : Text(context.l10n.save),
-      ),
-    );
-  }
 }

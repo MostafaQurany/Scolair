@@ -7,9 +7,9 @@ import '../../../../core/widgets/app_snack_bar.dart';
 import '../../data/models/quiz_submission_models.dart';
 import '../cubit/grading/quiz_grading_cubit.dart';
 import '../cubit/grading/quiz_grading_state.dart';
-import '../widgets/grading/quiz_question_grading_card.dart';
-import '../widgets/grading/quiz_submission_footer.dart';
-import '../widgets/grading/quiz_submission_header.dart';
+import '../widgets/submissions/quiz_question_grading_card.dart';
+import '../widgets/submissions/quiz_submission_footer.dart';
+import '../widgets/submissions/quiz_submission_header.dart';
 
 class QuizSubmissionDetailScreen extends StatelessWidget {
   const QuizSubmissionDetailScreen({
@@ -34,10 +34,7 @@ class QuizSubmissionDetailScreen extends StatelessWidget {
         body: BlocConsumer<QuizGradingCubit, QuizGradingState>(
           listener: (context, state) {
             if (state.status == QuizGradingStatus.submittedSuccess) {
-              AppSnackBar.showSuccess(
-                context,
-                context.l10n.quizGradedSuccess,
-              );
+              AppSnackBar.showSuccess(context, context.l10n.quizGradedSuccess);
               Navigator.pop(context);
             } else if (state.status == QuizGradingStatus.failure &&
                 state.errorMessage != null) {

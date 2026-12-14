@@ -131,18 +131,22 @@ class _HomeworkListScreenState extends State<HomeworkListScreen> {
             final itemsByStatus = switch (state.filter) {
               HomeworkPublishedFilter.all => state.items,
               HomeworkPublishedFilter.published =>
-                  state.items.where((i) => i.isPublished).toList(growable: false),
+                state.items.where((i) => i.isPublished).toList(growable: false),
               HomeworkPublishedFilter.drafts =>
-                  state.items.where((i) => !i.isPublished).toList(growable: false),
+                state.items
+                    .where((i) => !i.isPublished)
+                    .toList(growable: false),
             };
 
             final filteredItems = state.searchQuery.trim().isEmpty
                 ? itemsByStatus
                 : itemsByStatus
-                    .where((item) => item.title
-                        .toLowerCase()
-                        .contains(state.searchQuery.trim().toLowerCase()))
-                    .toList(growable: false);
+                      .where(
+                        (item) => item.title.toLowerCase().contains(
+                          state.searchQuery.trim().toLowerCase(),
+                        ),
+                      )
+                      .toList(growable: false);
 
             return LayoutBuilder(
               builder: (context, constraints) {
@@ -210,7 +214,9 @@ class _HomeworkListScreenState extends State<HomeworkListScreen> {
                               child: Text(
                                 state.items.isEmpty
                                     ? context.l10n.homeworkEmptyMessage
-                                    : context.l10n.search, // Fallback if no specific translation for search no matches
+                                    : context
+                                          .l10n
+                                          .search, // Fallback if no specific translation for search no matches
                                 textAlign: TextAlign.center,
                               ),
                             ),

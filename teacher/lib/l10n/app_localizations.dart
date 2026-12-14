@@ -4387,6 +4387,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Quiz added to lesson successfully'**
   String get addedToLessonSuccess;
+
+  /// No description provided for @minTwoOptionsRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'At least 2 options are required for choices questions.'**
+  String get minTwoOptionsRequired;
 }
 
 class _AppLocalizationsDelegate

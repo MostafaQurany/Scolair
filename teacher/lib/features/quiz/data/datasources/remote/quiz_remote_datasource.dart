@@ -4,17 +4,6 @@ import '../../models/quiz_submission_models.dart';
 
 /// Abstracts quiz-related API calls.
 abstract class QuizRemoteDataSource {
-  // Questions
-  Future<ListQuestionsResponseData> listQuestions({
-    String? type,
-    int start = 0,
-    int pageSize = 30,
-  });
-  Future<GetQuestionResponseData> getQuestion(String questionName);
-  Future<CreateQuestionResponseData> createQuestion(Map<String, dynamic> body);
-  Future<UpdateQuestionResponseData> updateQuestion(Map<String, dynamic> body);
-  Future<DeleteQuestionResponseData> deleteQuestion(Map<String, dynamic> body);
-
   // Quizzes
   Future<ListQuizzesResponseData> listQuizzes({
     int start = 0,
@@ -58,43 +47,6 @@ class QuizRemoteDataSourceImpl implements QuizRemoteDataSource {
   const QuizRemoteDataSourceImpl(this._apiClient);
 
   final ApiClient _apiClient;
-
-  // --- Questions ---
-
-  @override
-  Future<ListQuestionsResponseData> listQuestions({
-    String? type,
-    int start = 0,
-    int pageSize = 30,
-  }) => _apiClient.listQuestions(
-    type,
-    null,
-    null,
-    null,
-    null,
-    null,
-    start,
-    pageSize,
-  );
-
-  @override
-  Future<GetQuestionResponseData> getQuestion(String questionName) =>
-      _apiClient.getQuestion(questionName);
-
-  @override
-  Future<CreateQuestionResponseData> createQuestion(
-    Map<String, dynamic> body,
-  ) => _apiClient.createQuestion(body);
-
-  @override
-  Future<UpdateQuestionResponseData> updateQuestion(
-    Map<String, dynamic> body,
-  ) => _apiClient.updateQuestion(body);
-
-  @override
-  Future<DeleteQuestionResponseData> deleteQuestion(
-    Map<String, dynamic> body,
-  ) => _apiClient.deleteQuestion(body['question'] as String);
 
   // --- Quizzes ---
 

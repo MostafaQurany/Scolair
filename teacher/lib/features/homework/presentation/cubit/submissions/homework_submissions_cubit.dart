@@ -6,7 +6,7 @@ import 'homework_submissions_state.dart';
 
 class HomeworkSubmissionsCubit extends Cubit<HomeworkSubmissionsState> {
   HomeworkSubmissionsCubit(this._getSubmissionsUseCase)
-      : super(const HomeworkSubmissionsState());
+    : super(const HomeworkSubmissionsState());
 
   final GetHomeworkSubmissionsUseCase _getSubmissionsUseCase;
 
@@ -16,11 +16,7 @@ class HomeworkSubmissionsCubit extends Cubit<HomeworkSubmissionsState> {
   }
 
   Future<void> loadSubmissions(String homeworkName) async {
-    emit(
-      state.copyWith(
-        status: HomeworkSubmissionsStatus.loading,
-      ),
-    );
+    emit(state.copyWith(status: HomeworkSubmissionsStatus.loading));
 
     final result = await _getSubmissionsUseCase(
       homeworkName: homeworkName,

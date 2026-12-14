@@ -46,7 +46,9 @@ class _HomeworkDetailsScreenState extends State<HomeworkDetailsScreen> {
   void _initControllers(HomeworkDetail homework) {
     if (!_controllersInitialized) {
       _titleController = TextEditingController(text: homework.title);
-      _instructionsController = TextEditingController(text: homework.instructions);
+      _instructionsController = TextEditingController(
+        text: homework.instructions,
+      );
       _controllersInitialized = true;
     } else {
       _titleController.text = homework.title;
@@ -60,76 +62,90 @@ class _HomeworkDetailsScreenState extends State<HomeworkDetailsScreen> {
 
   @override
   Widget build(BuildContext context) => MultiBlocProvider(
-      providers: [
-        BlocProvider(create: (_) => getIt<HomeworkDetailsCubit>()..loadHomework(widget.homeworkName)),
-        BlocProvider(create: (_) => getIt<HomeworkSubmissionsCubit>()),
-      ],
-      child: BlocConsumer<HomeworkDetailsCubit, HomeworkDetailsState>(
-        listener: (context, state) {
-          if (state.status == HomeworkDetailsStatus.failure && state.errorMessage != null) {
-            AppSnackBar.showError(context, state.errorMessage!);
-          } else if (state.status == HomeworkDetailsStatus.success && !state.isEditMode && state.homework != null) {
-            _initControllers(state.homework!);
-          }
-        },
-        builder: (context, state) {
-          final homework = state.homework;
-          if (homework != null && !_controllersInitialized) {
-            _initControllers(homework);
-          }
-
-          final isMutating = state.status == HomeworkDetailsStatus.mutating;
-
-          return Scaffold(
-            appBar: AppBar(
-              title: Text(homework?.title ?? context.l10n.homeworkViewDetails),
-              elevation: 0,
-              actions: [
-                if (homework != null && !state.isEditMode) ...[
-                  IconButton(
-                    icon: const Icon(Icons.edit_outlined),
-                    tooltip: context.l10n.homeworkEditMode,
-                    onPressed: () {
-                      _initControllers(homework);
-                      context.read<HomeworkDetailsCubit>().enterEditMode();
-                    },
-                  ),
-                  IconButton(
-                    icon: Icon(Icons.delete_outline, color: Theme.of(context).colorScheme.error),
-                    tooltip: context.l10n.delete,
-                    onPressed: () => _onDelete(context, context.read<HomeworkDetailsCubit>()),
-                  ),
-                ],
-              ],
-            ),
-            body: state.status == HomeworkDetailsStatus.loading && homework == null
-                ? const Center(child: CircularProgressIndicator())
-                : homework == null
-                    ? Center(child: Text(state.errorMessage ?? context.l10n.errorOccurred))
-                    : SingleChildScrollView(
-                        padding: EdgeInsets.all(16.r),
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.stretch,
-                          children: [
-                            _buildStatusBanner(context, homework),
-                            SizedBox(height: 16.h),
-                            if (state.isEditMode)
-                              _buildEditCard(context, homework, isMutating)
-                            else
-                              _buildReadCard(context, homework),
-                            SizedBox(height: 16.h),
-                            _buildQuestionsNavCard(context, homework),
-                            SizedBox(height: 12.h),
-                            _buildSubmissionsNavCard(context, homework),
-                            SizedBox(height: 24.h),
-                            if (!state.isEditMode) _buildPublishActions(context, homework, isMutating),
-                          ],
-                        ),
-                      ),
-          );
-        },
+    providers: [
+      BlocProvider(
+        create: (_) =>
+            getIt<HomeworkDetailsCubit>()..loadHomework(widget.homeworkName),
       ),
-    );
+      BlocProvider(create: (_) => getIt<HomeworkSubmissionsCubit>()),
+    ],
+    child: BlocConsumer<HomeworkDetailsCubit, HomeworkDetailsState>(
+      listener: (context, state) {
+        if (state.status == HomeworkDetailsStatus.failure &&
+            state.errorMessage != null) {
+          AppSnackBar.showError(context, state.errorMessage!);
+        } else if (state.status == HomeworkDetailsStatus.success &&
+            !state.isEditMode &&
+            state.homework != null) {
+          _initControllers(state.homework!);
+        }
+      },
+      builder: (context, state) {
+        final homework = state.homework;
+        if (homework != null && !_controllersInitialized) {
+          _initControllers(homework);
+        }
+
+        final isMutating = state.status == HomeworkDetailsStatus.mutating;
+
+        return Scaffold(
+          appBar: AppBar(
+            title: Text(homework?.title ?? context.l10n.homeworkViewDetails),
+            elevation: 0,
+            actions: [
+              if (homework != null && !state.isEditMode) ...[
+                IconButton(
+                  icon: const Icon(Icons.edit_outlined),
+                  tooltip: context.l10n.homeworkEditMode,
+                  onPressed: () {
+                    _initControllers(homework);
+                    context.read<HomeworkDetailsCubit>().enterEditMode();
+                  },
+                ),
+                IconButton(
+                  icon: Icon(
+                    Icons.delete_outline,
+                    color: Theme.of(context).colorScheme.error,
+                  ),
+                  tooltip: context.l10n.delete,
+                  onPressed: () =>
+                      _onDelete(context, context.read<HomeworkDetailsCubit>()),
+                ),
+              ],
+            ],
+          ),
+          body:
+              state.status == HomeworkDetailsStatus.loading && homework == null
+              ? const Center(child: CircularProgressIndicator())
+              : homework == null
+              ? Center(
+                  child: Text(state.errorMessage ?? context.l10n.errorOccurred),
+                )
+              : SingleChildScrollView(
+                  padding: EdgeInsets.all(16.r),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      _buildStatusBanner(context, homework),
+                      SizedBox(height: 16.h),
+                      if (state.isEditMode)
+                        _buildEditCard(context, homework, isMutating)
+                      else
+                        _buildReadCard(context, homework),
+                      SizedBox(height: 16.h),
+                      _buildQuestionsNavCard(context, homework),
+                      SizedBox(height: 12.h),
+                      _buildSubmissionsNavCard(context, homework),
+                      SizedBox(height: 24.h),
+                      if (!state.isEditMode)
+                        _buildPublishActions(context, homework, isMutating),
+                    ],
+                  ),
+                ),
+        );
+      },
+    ),
+  );
 
   Widget _buildStatusBanner(BuildContext context, HomeworkDetail homework) {
     final colors = Theme.of(context).colorScheme;
@@ -138,9 +154,13 @@ class _HomeworkDetailsScreenState extends State<HomeworkDetailsScreen> {
     return Container(
       padding: EdgeInsets.all(12.r),
       decoration: BoxDecoration(
-        color: isPublished ? colors.primaryContainer.withValues(alpha: 0.2) : colors.surfaceContainerHighest,
+        color: isPublished
+            ? colors.primaryContainer.withValues(alpha: 0.2)
+            : colors.surfaceContainerHighest,
         borderRadius: BorderRadius.circular(8.r),
-        border: Border.all(color: isPublished ? colors.primary : colors.outline),
+        border: Border.all(
+          color: isPublished ? colors.primary : colors.outline,
+        ),
       ),
       child: Row(
         children: [
@@ -151,7 +171,9 @@ class _HomeworkDetailsScreenState extends State<HomeworkDetailsScreen> {
           SizedBox(width: 12.w),
           Expanded(
             child: Text(
-              isPublished ? context.l10n.homeworkPublished : context.l10n.homeworkDraft,
+              isPublished
+                  ? context.l10n.homeworkPublished
+                  : context.l10n.homeworkDraft,
               style: TextStyle(
                 fontWeight: FontWeight.w600,
                 color: isPublished ? colors.primary : colors.onSurfaceVariant,
@@ -178,16 +200,36 @@ class _HomeworkDetailsScreenState extends State<HomeworkDetailsScreen> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            _buildInfoRow(context, Icons.title, context.l10n.homeworkTitleLabel, homework.title),
+            _buildInfoRow(
+              context,
+              Icons.title,
+              context.l10n.homeworkTitleLabel,
+              homework.title,
+            ),
             Divider(height: 24.h),
-            _buildInfoRow(context, Icons.book_outlined, context.l10n.quizCourseLabel, homework.course),
+            _buildInfoRow(
+              context,
+              Icons.book_outlined,
+              context.l10n.quizCourseLabel,
+              homework.course,
+            ),
             if (homework.lesson != null) ...[
               Divider(height: 24.h),
-              _buildInfoRow(context, Icons.menu_book_outlined, context.l10n.courseLesson, homework.lesson!),
+              _buildInfoRow(
+                context,
+                Icons.menu_book_outlined,
+                context.l10n.courseLesson,
+                homework.lesson!,
+              ),
             ],
             if (homework.batch != null) ...[
               Divider(height: 24.h),
-              _buildInfoRow(context, Icons.group_outlined, context.l10n.classesTitle, homework.batch!),
+              _buildInfoRow(
+                context,
+                Icons.group_outlined,
+                context.l10n.classesTitle,
+                homework.batch!,
+              ),
             ],
             Divider(height: 24.h),
             _buildInfoRow(
@@ -195,7 +237,10 @@ class _HomeworkDetailsScreenState extends State<HomeworkDetailsScreen> {
               Icons.calendar_today_outlined,
               context.l10n.homeworkDueDate,
               homework.dueDate != null
-                  ? AppDateTimeFormatter.formatDate(homework.dueDate!, locale: context.l10n.localeName)
+                  ? AppDateTimeFormatter.formatDate(
+                      homework.dueDate!,
+                      locale: context.l10n.localeName,
+                    )
                   : context.l10n.homeworkNoDueDate,
             ),
             Divider(height: 24.h),
@@ -213,11 +258,18 @@ class _HomeworkDetailsScreenState extends State<HomeworkDetailsScreen> {
               homework.allowLateSubmission ? context.l10n.yes : context.l10n.no,
             ),
             Divider(height: 24.h),
-            Text(context.l10n.homeworkInstructions, style: textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w700)),
+            Text(
+              context.l10n.homeworkInstructions,
+              style: textTheme.titleSmall?.copyWith(
+                fontWeight: FontWeight.w700,
+              ),
+            ),
             SizedBox(height: 8.h),
             Text(
               homework.instructions.isNotEmpty ? homework.instructions : '—',
-              style: textTheme.bodyMedium?.copyWith(color: colors.onSurfaceVariant),
+              style: textTheme.bodyMedium?.copyWith(
+                color: colors.onSurfaceVariant,
+              ),
             ),
           ],
         ),
@@ -225,7 +277,11 @@ class _HomeworkDetailsScreenState extends State<HomeworkDetailsScreen> {
     );
   }
 
-  Widget _buildEditCard(BuildContext context, HomeworkDetail homework, bool isMutating) {
+  Widget _buildEditCard(
+    BuildContext context,
+    HomeworkDetail homework,
+    bool isMutating,
+  ) {
     final colors = Theme.of(context).colorScheme;
     final cubit = context.read<HomeworkDetailsCubit>();
 
@@ -254,7 +310,9 @@ class _HomeworkDetailsScreenState extends State<HomeworkDetailsScreen> {
                   : () async {
                       final date = await showDatePicker(
                         context: context,
-                        initialDate: _selectedDueDate ?? DateTime.now().add(const Duration(days: 7)),
+                        initialDate:
+                            _selectedDueDate ??
+                            DateTime.now().add(const Duration(days: 7)),
                         firstDate: DateTime.now(),
                         lastDate: DateTime.now().add(const Duration(days: 365)),
                       );
@@ -270,9 +328,16 @@ class _HomeworkDetailsScreenState extends State<HomeworkDetailsScreen> {
                 ),
                 child: Text(
                   _selectedDueDate != null
-                      ? AppDateTimeFormatter.formatDate(_selectedDueDate!, locale: context.l10n.localeName)
+                      ? AppDateTimeFormatter.formatDate(
+                          _selectedDueDate!,
+                          locale: context.l10n.localeName,
+                        )
                       : context.l10n.homeworkSelectDate,
-                  style: TextStyle(color: _selectedDueDate != null ? colors.onSurface : colors.onSurfaceVariant),
+                  style: TextStyle(
+                    color: _selectedDueDate != null
+                        ? colors.onSurface
+                        : colors.onSurfaceVariant,
+                  ),
                 ),
               ),
             ),
@@ -281,12 +346,16 @@ class _HomeworkDetailsScreenState extends State<HomeworkDetailsScreen> {
               onTap: isMutating
                   ? null
                   : () async {
-                      final result = await showModalBottomSheet<CourseLessonSelectionResult>(
-                        context: context,
-                        isScrollControlled: true,
-                        backgroundColor: Colors.transparent,
-                        builder: (_) => const CourseLessonSelectionBottomSheet(),
-                      );
+                      final result =
+                          await showModalBottomSheet<
+                            CourseLessonSelectionResult
+                          >(
+                            context: context,
+                            isScrollControlled: true,
+                            backgroundColor: Colors.transparent,
+                            builder: (_) =>
+                                const CourseLessonSelectionBottomSheet(),
+                          );
                       if (result != null && mounted) {
                         setState(() {
                           _selectedCourse = result.course;
@@ -296,13 +365,20 @@ class _HomeworkDetailsScreenState extends State<HomeworkDetailsScreen> {
                     },
               child: InputDecorator(
                 decoration: InputDecoration(
-                  labelText: '${context.l10n.coursesMyCoursesTab} / ${context.l10n.courseLesson}',
+                  labelText:
+                      '${context.l10n.coursesMyCoursesTab} / ${context.l10n.courseLesson}',
                   border: const OutlineInputBorder(),
                   suffixIcon: const Icon(Icons.arrow_drop_down),
                 ),
                 child: Text(
-                  _selectedCourse != null ? '$_selectedCourse ${_selectedLesson != null ? "• $_selectedLesson" : ""}' : 'Select Course & Lesson',
-                  style: TextStyle(color: _selectedCourse != null ? colors.onSurface : colors.onSurfaceVariant),
+                  _selectedCourse != null
+                      ? '$_selectedCourse ${_selectedLesson != null ? "• $_selectedLesson" : ""}'
+                      : 'Select Course & Lesson',
+                  style: TextStyle(
+                    color: _selectedCourse != null
+                        ? colors.onSurface
+                        : colors.onSurfaceVariant,
+                  ),
                 ),
               ),
             ),
@@ -320,7 +396,9 @@ class _HomeworkDetailsScreenState extends State<HomeworkDetailsScreen> {
               contentPadding: EdgeInsets.zero,
               title: Text(context.l10n.homeworkAllowLate),
               value: _allowLate,
-              onChanged: isMutating ? null : (val) => setState(() => _allowLate = val),
+              onChanged: isMutating
+                  ? null
+                  : (val) => setState(() => _allowLate = val),
             ),
             SizedBox(height: 16.h),
             Row(
@@ -348,7 +426,13 @@ class _HomeworkDetailsScreenState extends State<HomeworkDetailsScreen> {
                             );
                           },
                     child: isMutating
-                        ? SizedBox(width: 20.w, height: 20.h, child: const CircularProgressIndicator(strokeWidth: 2))
+                        ? SizedBox(
+                            width: 20.w,
+                            height: 20.h,
+                            child: const CircularProgressIndicator(
+                              strokeWidth: 2,
+                            ),
+                          )
                         : Text(context.l10n.homeworkSaveChanges),
                   ),
                 ),
@@ -360,7 +444,13 @@ class _HomeworkDetailsScreenState extends State<HomeworkDetailsScreen> {
     );
   }
 
-  Widget _buildInfoRow(BuildContext context, IconData icon, String label, String value, {Color? valueColor}) {
+  Widget _buildInfoRow(
+    BuildContext context,
+    IconData icon,
+    String label,
+    String value, {
+    Color? valueColor,
+  }) {
     final colors = Theme.of(context).colorScheme;
     final textTheme = Theme.of(context).textTheme;
 
@@ -369,9 +459,20 @@ class _HomeworkDetailsScreenState extends State<HomeworkDetailsScreen> {
         Icon(icon, size: 20.r, color: colors.primary),
         SizedBox(width: 12.w),
         Expanded(
-          child: Text(label, style: textTheme.bodyMedium?.copyWith(color: colors.onSurfaceVariant)),
+          child: Text(
+            label,
+            style: textTheme.bodyMedium?.copyWith(
+              color: colors.onSurfaceVariant,
+            ),
+          ),
         ),
-        Text(value, style: textTheme.bodyMedium?.copyWith(fontWeight: FontWeight.w600, color: valueColor ?? colors.onSurface)),
+        Text(
+          value,
+          style: textTheme.bodyMedium?.copyWith(
+            fontWeight: FontWeight.w600,
+            color: valueColor ?? colors.onSurface,
+          ),
+        ),
       ],
     );
   }
@@ -380,7 +481,10 @@ class _HomeworkDetailsScreenState extends State<HomeworkDetailsScreen> {
     final colors = Theme.of(context).colorScheme;
     final textTheme = Theme.of(context).textTheme;
     final count = homework.questions.length;
-    final totalMarks = homework.questions.fold<int>(0, (sum, q) => sum + q.marks);
+    final totalMarks = homework.questions.fold<int>(
+      0,
+      (sum, q) => sum + q.marks,
+    );
 
     return Card(
       elevation: 0,
@@ -411,7 +515,11 @@ class _HomeworkDetailsScreenState extends State<HomeworkDetailsScreen> {
                   color: colors.primary,
                   borderRadius: BorderRadius.circular(10.r),
                 ),
-                child: Icon(Icons.help_outline, color: colors.onPrimary, size: 24.r),
+                child: Icon(
+                  Icons.help_outline,
+                  color: colors.onPrimary,
+                  size: 24.r,
+                ),
               ),
               SizedBox(width: 16.w),
               Expanded(
@@ -420,17 +528,25 @@ class _HomeworkDetailsScreenState extends State<HomeworkDetailsScreen> {
                   children: [
                     Text(
                       context.l10n.homeworkManageQuestions,
-                      style: textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w700),
+                      style: textTheme.titleMedium?.copyWith(
+                        fontWeight: FontWeight.w700,
+                      ),
                     ),
                     SizedBox(height: 4.h),
                     Text(
                       '${context.l10n.homeworkQuestionsCount(count)} • $totalMarks ${context.l10n.marks}',
-                      style: textTheme.bodySmall?.copyWith(color: colors.onSurfaceVariant),
+                      style: textTheme.bodySmall?.copyWith(
+                        color: colors.onSurfaceVariant,
+                      ),
                     ),
                   ],
                 ),
               ),
-              Icon(Icons.arrow_forward_ios, size: 16.r, color: colors.onSurfaceVariant),
+              Icon(
+                Icons.arrow_forward_ios,
+                size: 16.r,
+                color: colors.onSurfaceVariant,
+              ),
             ],
           ),
         ),
@@ -438,7 +554,10 @@ class _HomeworkDetailsScreenState extends State<HomeworkDetailsScreen> {
     );
   }
 
-  Widget _buildSubmissionsNavCard(BuildContext context, HomeworkDetail homework) {
+  Widget _buildSubmissionsNavCard(
+    BuildContext context,
+    HomeworkDetail homework,
+  ) {
     final colors = Theme.of(context).colorScheme;
     final textTheme = Theme.of(context).textTheme;
 
@@ -458,8 +577,12 @@ class _HomeworkDetailsScreenState extends State<HomeworkDetailsScreen> {
               builder: (_) => BlocProvider.value(
                 value: context.read<HomeworkSubmissionsCubit>(),
                 child: Scaffold(
-                  appBar: AppBar(title: Text(context.l10n.homeworkSubmissionsTab)),
-                  body: HomeworkSubmissionsView(homeworkName: widget.homeworkName),
+                  appBar: AppBar(
+                    title: Text(context.l10n.homeworkSubmissionsTab),
+                  ),
+                  body: HomeworkSubmissionsView(
+                    homeworkName: widget.homeworkName,
+                  ),
                 ),
               ),
             ),
@@ -475,7 +598,11 @@ class _HomeworkDetailsScreenState extends State<HomeworkDetailsScreen> {
                   color: colors.secondary,
                   borderRadius: BorderRadius.circular(10.r),
                 ),
-                child: Icon(Icons.assignment_turned_in_outlined, color: colors.onSecondary, size: 24.r),
+                child: Icon(
+                  Icons.assignment_turned_in_outlined,
+                  color: colors.onSecondary,
+                  size: 24.r,
+                ),
               ),
               SizedBox(width: 16.w),
               Expanded(
@@ -484,17 +611,25 @@ class _HomeworkDetailsScreenState extends State<HomeworkDetailsScreen> {
                   children: [
                     Text(
                       context.l10n.homeworkViewSubmissions,
-                      style: textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w700),
+                      style: textTheme.titleMedium?.copyWith(
+                        fontWeight: FontWeight.w700,
+                      ),
                     ),
                     SizedBox(height: 4.h),
                     Text(
                       context.l10n.homeworkSubmissionsTab,
-                      style: textTheme.bodySmall?.copyWith(color: colors.onSurfaceVariant),
+                      style: textTheme.bodySmall?.copyWith(
+                        color: colors.onSurfaceVariant,
+                      ),
                     ),
                   ],
                 ),
               ),
-              Icon(Icons.arrow_forward_ios, size: 16.r, color: colors.onSurfaceVariant),
+              Icon(
+                Icons.arrow_forward_ios,
+                size: 16.r,
+                color: colors.onSurfaceVariant,
+              ),
             ],
           ),
         ),
@@ -502,7 +637,11 @@ class _HomeworkDetailsScreenState extends State<HomeworkDetailsScreen> {
     );
   }
 
-  Widget _buildPublishActions(BuildContext context, HomeworkDetail homework, bool isMutating) {
+  Widget _buildPublishActions(
+    BuildContext context,
+    HomeworkDetail homework,
+    bool isMutating,
+  ) {
     final cubit = context.read<HomeworkDetailsCubit>();
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -523,18 +662,29 @@ class _HomeworkDetailsScreenState extends State<HomeworkDetailsScreen> {
     );
   }
 
-  Future<void> _onDelete(BuildContext context, HomeworkDetailsCubit cubit) async {
+  Future<void> _onDelete(
+    BuildContext context,
+    HomeworkDetailsCubit cubit,
+  ) async {
     final confirm = await showDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
         title: Text(context.l10n.delete),
         content: Text(context.l10n.homeworkDeleteConfirm),
         actions: [
-          TextButton(onPressed: () => Navigator.of(ctx).pop(false), child: Text(context.l10n.cancel)),
+          TextButton(
+            onPressed: () => Navigator.of(ctx).pop(false),
+            child: Text(context.l10n.cancel),
+          ),
           ElevatedButton(
-            style: ElevatedButton.styleFrom(backgroundColor: Theme.of(context).colorScheme.error),
+            style: ElevatedButton.styleFrom(
+              backgroundColor: Theme.of(context).colorScheme.error,
+            ),
             onPressed: () => Navigator.of(ctx).pop(true),
-            child: Text(context.l10n.delete, style: TextStyle(color: Theme.of(context).colorScheme.onError)),
+            child: Text(
+              context.l10n.delete,
+              style: TextStyle(color: Theme.of(context).colorScheme.onError),
+            ),
           ),
         ],
       ),

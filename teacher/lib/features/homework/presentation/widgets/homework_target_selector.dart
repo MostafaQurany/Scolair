@@ -18,37 +18,37 @@ class HomeworkTargetSelector extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        _TargetOptionCard(
-          icon: Icons.quiz_outlined,
-          label: context.l10n.homeworkTargetExamQuiz,
-          selected: targetType == HomeworkTargetType.examQuiz,
-          onTap: () => onTargetTypeChanged(HomeworkTargetType.examQuiz),
+    crossAxisAlignment: CrossAxisAlignment.start,
+    children: [
+      _TargetOptionCard(
+        icon: Icons.quiz_outlined,
+        label: context.l10n.homeworkTargetExamQuiz,
+        selected: targetType == HomeworkTargetType.examQuiz,
+        onTap: () => onTargetTypeChanged(HomeworkTargetType.examQuiz),
+      ),
+      SizedBox(height: 8.h),
+      _TargetOptionCard(
+        icon: Icons.menu_book_outlined,
+        label: context.l10n.homeworkTargetLesson,
+        selected: targetType == HomeworkTargetType.lesson,
+        onTap: () => onTargetTypeChanged(HomeworkTargetType.lesson),
+      ),
+      SizedBox(height: 16.h),
+      TextFormField(
+        controller: targetNameController,
+        decoration: InputDecoration(
+          prefixIcon: const Icon(Icons.search),
+          labelText: targetType == HomeworkTargetType.examQuiz
+              ? context.l10n.homeworkSearchExamLabel
+              : context.l10n.homeworkSearchLessonLabel,
+          hintText: context.l10n.homeworkSearchTargetHint,
         ),
-        SizedBox(height: 8.h),
-        _TargetOptionCard(
-          icon: Icons.menu_book_outlined,
-          label: context.l10n.homeworkTargetLesson,
-          selected: targetType == HomeworkTargetType.lesson,
-          onTap: () => onTargetTypeChanged(HomeworkTargetType.lesson),
-        ),
-        SizedBox(height: 16.h),
-        TextFormField(
-          controller: targetNameController,
-          decoration: InputDecoration(
-            prefixIcon: const Icon(Icons.search),
-            labelText: targetType == HomeworkTargetType.examQuiz
-                ? context.l10n.homeworkSearchExamLabel
-                : context.l10n.homeworkSearchLessonLabel,
-            hintText: context.l10n.homeworkSearchTargetHint,
-          ),
-          validator: (value) => value == null || value.trim().isEmpty
-              ? context.l10n.homeworkTargetRequired
-              : null,
-        ),
-      ],
-    );
+        validator: (value) => value == null || value.trim().isEmpty
+            ? context.l10n.homeworkTargetRequired
+            : null,
+      ),
+    ],
+  );
 }
 
 class _TargetOptionCard extends StatelessWidget {

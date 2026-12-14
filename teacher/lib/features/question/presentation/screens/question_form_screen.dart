@@ -7,7 +7,7 @@ import '../../../../core/extensions/adaptive_layout_extension.dart';
 import '../../../../core/localization/localization_extension.dart';
 import '../../../../core/widgets/app_snack_bar.dart';
 import '../../../quiz/data/models/quiz_models.dart';
-import '../../../quiz/presentation/widgets/question_form_body.dart';
+import 'package:scolair_teacher/features/quiz/presentation/widgets/forms/question_form_body.dart';
 import '../cubit/question_form_cubit.dart';
 import '../cubit/question_form_state.dart';
 
@@ -27,30 +27,30 @@ class _QuestionFormScreenState extends State<QuestionFormScreen> {
 
   @override
   Widget build(BuildContext context) => BlocProvider(
-      create: (_) => getIt<QuestionFormCubit>(),
-      child: Builder(
-        builder: (context) => Scaffold(
-          appBar: AppBar(
-            title: Text(
-              _isEditing
-                  ? context.l10n.questionEditTitle
-                  : context.l10n.questionAddTitle,
+    create: (_) => getIt<QuestionFormCubit>(),
+    child: Builder(
+      builder: (context) => Scaffold(
+        appBar: AppBar(
+          title: Text(
+            _isEditing
+                ? context.l10n.questionEditTitle
+                : context.l10n.questionAddTitle,
+          ),
+          actions: [
+            TextButton(
+              onPressed: () => _submit(context),
+              child: Text(context.l10n.save),
             ),
-            actions: [
-              TextButton(
-                onPressed: () => _submit(context),
-                child: Text(context.l10n.save),
-              ),
-            ],
-          ),
-          body: _FormBody(
-            bodyKey: _bodyKey,
-            editingQuestion: widget.editingQuestion,
-          ),
-          bottomNavigationBar: _FormBottomBar(onSave: () => _submit(context)),
+          ],
         ),
+        body: _FormBody(
+          bodyKey: _bodyKey,
+          editingQuestion: widget.editingQuestion,
+        ),
+        bottomNavigationBar: _FormBottomBar(onSave: () => _submit(context)),
       ),
-    );
+    ),
+  );
 
   void _submit(BuildContext context) {
     final bodyData = _bodyKey.currentState?.getFormData();
@@ -71,28 +71,27 @@ class _FormBody extends StatelessWidget {
   final QuestionModel? editingQuestion;
 
   @override
-  Widget build(BuildContext context) => BlocConsumer<QuestionFormCubit, QuestionFormState>(
-      listener: (context, state) {
-        state.whenOrNull(
-          success: (question) {
-            AppSnackBar.showSuccess(context, context.l10n.questionSavedSuccess);
-            Navigator.pop(context, question);
-          },
-          error: (message) => AppSnackBar.showError(context, message),
-        );
-      },
-      builder: (context, state) => Center(
-          child: ConstrainedBox(
-            constraints: BoxConstraints(
-              maxWidth: context.isTabletLayout ? 720.w : double.infinity,
-            ),
-            child: QuestionFormBody(
-              key: bodyKey,
-              initialQuestion: editingQuestion,
-            ),
-          ),
+  Widget build(
+    BuildContext context,
+  ) => BlocConsumer<QuestionFormCubit, QuestionFormState>(
+    listener: (context, state) {
+      state.whenOrNull(
+        success: (question) {
+          AppSnackBar.showSuccess(context, context.l10n.questionSavedSuccess);
+          Navigator.pop(context, question);
+        },
+        error: (message) => AppSnackBar.showError(context, message),
+      );
+    },
+    builder: (context, state) => Center(
+      child: ConstrainedBox(
+        constraints: BoxConstraints(
+          maxWidth: context.isTabletLayout ? 720.w : double.infinity,
         ),
-    );
+        child: QuestionFormBody(key: bodyKey, initialQuestion: editingQuestion),
+      ),
+    ),
+  );
 }
 
 class _FormBottomBar extends StatelessWidget {

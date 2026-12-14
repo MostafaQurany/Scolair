@@ -73,7 +73,9 @@ class SubmissionItemData {
       marks: _num(map['marks']),
       feedback: _nullableString(map['feedback']),
       submittedOn: _nullableString(map['submitted_on']),
-      studentName: _nullableString(map['student_name']) ?? _nullableString(map['member_name']),
+      studentName:
+          _nullableString(map['student_name']) ??
+          _nullableString(map['member_name']),
     );
   }
 
@@ -137,7 +139,9 @@ class SubmissionDetailData {
       marks: _num(map['marks']),
       feedback: _nullableString(map['feedback']),
       submittedOn: _nullableString(map['submitted_on']),
-      studentName: _nullableString(map['student_name']) ?? _nullableString(map['member_name']),
+      studentName:
+          _nullableString(map['student_name']) ??
+          _nullableString(map['member_name']),
       questions: rawQuestions is List
           ? rawQuestions.map(SubmissionQuestionItemData.fromJson).toList()
           : const [],
@@ -214,6 +218,7 @@ int? _nullableInt(Object? value) {
   if (value == null) return null;
   if (value is int) return value;
   if (value is num) return value.toInt();
+  if (value is bool) return value ? 1 : 0;
   final parsed = int.tryParse(_string(value));
   return parsed;
 }

@@ -71,7 +71,9 @@ class HomeworkRemoteDataSourceImpl implements HomeworkRemoteDataSource {
     final parsed = HomeworkDetailResponseData.fromJson(response.data);
     if (parsed.state.toLowerCase() != 'success') {
       throw AppException(
-        parsed.message.isEmpty ? 'Unable to fetch homework details' : parsed.message,
+        parsed.message.isEmpty
+            ? 'Unable to fetch homework details'
+            : parsed.message,
       );
     }
     return parsed;
@@ -134,10 +136,7 @@ class HomeworkRemoteDataSourceImpl implements HomeworkRemoteDataSource {
   }) async {
     await _dio.delete<Object?>(
       ApiEndpoints.removeHomeworkQuestion,
-      queryParameters: {
-        'homework': homeworkName,
-        'question': questionName,
-      },
+      queryParameters: {'homework': homeworkName, 'question': questionName},
     );
   }
 
@@ -175,7 +174,9 @@ class HomeworkRemoteDataSourceImpl implements HomeworkRemoteDataSource {
     final parsed = GetSubmissionDetailResponseData.fromJson(response.data);
     if (parsed.state.toLowerCase() != 'success') {
       throw AppException(
-        parsed.message.isEmpty ? 'Unable to fetch submission details' : parsed.message,
+        parsed.message.isEmpty
+            ? 'Unable to fetch submission details'
+            : parsed.message,
       );
     }
     return parsed;
@@ -188,10 +189,7 @@ class HomeworkRemoteDataSourceImpl implements HomeworkRemoteDataSource {
   }) async {
     final response = await _dio.get<List<int>>(
       ApiEndpoints.downloadAnswerFile,
-      queryParameters: {
-        'submission': submissionName,
-        'question': questionName,
-      },
+      queryParameters: {'submission': submissionName, 'question': questionName},
       options: Options(responseType: ResponseType.bytes),
     );
     return response.data ?? const [];

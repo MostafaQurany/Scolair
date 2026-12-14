@@ -4,14 +4,11 @@ import 'package:flutter_screenutil_plus/flutter_screenutil_plus.dart';
 
 import '../../../../../core/localization/localization_extension.dart';
 import '../../../../quiz/data/models/quiz_models.dart';
-import '../../../../quiz/presentation/widgets/question_type_badge.dart';
+import 'package:scolair_teacher/features/quiz/presentation/widgets/questions/question_type_badge.dart';
 
 /// Result returned when the teacher confirms marks for selected questions.
 class MarksAssignmentResult {
-  const MarksAssignmentResult({
-    required this.question,
-    required this.marks,
-  });
+  const MarksAssignmentResult({required this.question, required this.marks});
 
   final QuestionModel question;
   final int marks;
@@ -20,10 +17,7 @@ class MarksAssignmentResult {
 /// A dialog that shows after the teacher picks questions from the bank.
 /// The teacher assigns a marks value to each selected question before confirming.
 class MarksAssignmentDialog extends StatefulWidget {
-  const MarksAssignmentDialog({
-    required this.selectedQuestions,
-    super.key,
-  });
+  const MarksAssignmentDialog({required this.selectedQuestions, super.key});
 
   final List<QuestionModel> selectedQuestions;
 
@@ -94,7 +88,9 @@ class _MarksAssignmentDialogState extends State<MarksAssignmentDialog> {
                 Expanded(
                   child: Text(
                     context.l10n.homeworkAssignMarksTitle,
-                    style: textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w700),
+                    style: textTheme.titleLarge?.copyWith(
+                      fontWeight: FontWeight.w700,
+                    ),
                   ),
                 ),
                 IconButton(
@@ -108,7 +104,9 @@ class _MarksAssignmentDialogState extends State<MarksAssignmentDialog> {
             padding: EdgeInsets.symmetric(horizontal: 20.w),
             child: Text(
               '${widget.selectedQuestions.length} ${context.l10n.homeworkQuestionsTab}',
-              style: textTheme.bodySmall?.copyWith(color: colorScheme.onSurfaceVariant),
+              style: textTheme.bodySmall?.copyWith(
+                color: colorScheme.onSurfaceVariant,
+              ),
             ),
           ),
           SizedBox(height: 12.h),
@@ -127,7 +125,9 @@ class _MarksAssignmentDialogState extends State<MarksAssignmentDialog> {
                   decoration: BoxDecoration(
                     color: colorScheme.surfaceContainerLow,
                     borderRadius: BorderRadius.circular(10.r),
-                    border: Border.all(color: colorScheme.outlineVariant.withValues(alpha: 0.5)),
+                    border: Border.all(
+                      color: colorScheme.outlineVariant.withValues(alpha: 0.5),
+                    ),
                   ),
                   child: Row(
                     crossAxisAlignment: CrossAxisAlignment.start,
@@ -138,7 +138,9 @@ class _MarksAssignmentDialogState extends State<MarksAssignmentDialog> {
                           children: [
                             Text(
                               q.question,
-                              style: textTheme.bodyMedium?.copyWith(fontWeight: FontWeight.w600),
+                              style: textTheme.bodyMedium?.copyWith(
+                                fontWeight: FontWeight.w600,
+                              ),
                               maxLines: 2,
                               overflow: TextOverflow.ellipsis,
                             ),
@@ -154,7 +156,9 @@ class _MarksAssignmentDialogState extends State<MarksAssignmentDialog> {
                           controller: _controllers[index],
                           keyboardType: TextInputType.number,
                           textAlign: TextAlign.center,
-                          inputFormatters: [FilteringTextInputFormatter.digitsOnly],
+                          inputFormatters: [
+                            FilteringTextInputFormatter.digitsOnly,
+                          ],
                           decoration: InputDecoration(
                             labelText: context.l10n.marks,
                             contentPadding: EdgeInsets.symmetric(

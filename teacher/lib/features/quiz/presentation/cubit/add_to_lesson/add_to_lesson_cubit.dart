@@ -32,82 +32,92 @@ class AddToLessonCubit extends Cubit<AddToLessonState> {
         emit(state.copyWith(isLoadingCourses: false, courses: data.courses));
       },
       failure: (failure) {
-        emit(state.copyWith(
-          isLoadingCourses: false,
-          errorMessage: failure.message,
-        ));
+        emit(
+          state.copyWith(
+            isLoadingCourses: false,
+            errorMessage: failure.message,
+          ),
+        );
       },
     );
   }
 
   Future<void> selectCourse(CourseModel? course) async {
     if (course == null) {
-      emit(state.copyWith(
-        selectedCourse: null,
+      emit(
+        state.copyWith(
+          selectedCourse: null,
+          selectedChapter: null,
+          selectedLesson: null,
+          chapters: [],
+          lessons: [],
+        ),
+      );
+      return;
+    }
+    emit(
+      state.copyWith(
+        selectedCourse: course,
         selectedChapter: null,
         selectedLesson: null,
         chapters: [],
         lessons: [],
-      ));
-      return;
-    }
-    emit(state.copyWith(
-      selectedCourse: course,
-      selectedChapter: null,
-      selectedLesson: null,
-      chapters: [],
-      lessons: [],
-      isLoadingChapters: true,
-      errorMessage: null,
-    ));
+        isLoadingChapters: true,
+        errorMessage: null,
+      ),
+    );
 
     final result = await _getChaptersUseCase(course.name);
     result.when(
       success: (paginated) {
-        emit(state.copyWith(
-          isLoadingChapters: false,
-          chapters: paginated.items,
-        ));
+        emit(
+          state.copyWith(isLoadingChapters: false, chapters: paginated.items),
+        );
       },
       failure: (failure) {
-        emit(state.copyWith(
-          isLoadingChapters: false,
-          errorMessage: failure.message,
-        ));
+        emit(
+          state.copyWith(
+            isLoadingChapters: false,
+            errorMessage: failure.message,
+          ),
+        );
       },
     );
   }
 
   Future<void> selectChapter(ChapterSummaryModel? chapter) async {
     if (chapter == null) {
-      emit(state.copyWith(
-        selectedChapter: null,
-        selectedLesson: null,
-        lessons: [],
-      ));
+      emit(
+        state.copyWith(
+          selectedChapter: null,
+          selectedLesson: null,
+          lessons: [],
+        ),
+      );
       return;
     }
-    emit(state.copyWith(
-      selectedChapter: chapter,
-      selectedLesson: null,
-      lessons: [],
-      isLoadingLessons: true,
-      errorMessage: null,
-    ));
+    emit(
+      state.copyWith(
+        selectedChapter: chapter,
+        selectedLesson: null,
+        lessons: [],
+        isLoadingLessons: true,
+        errorMessage: null,
+      ),
+    );
 
     final result = await _getLessonsUseCase(chapter.name);
     result.when(
       success: (paginated) {
-        emit(state.copyWith(
-          isLoadingLessons: false,
-          lessons: paginated.items,
-        ));
+        emit(state.copyWith(isLoadingLessons: false, lessons: paginated.items));
       },
       failure: (failure) {
-        emit(state.copyWith(
-          isLoadingLessons: false,
-          errorMessage: failure.message,
-        ));
+        emit(
+          state.copyWith(
+            isLoadingLessons: false,
+            errorMessage: failure.message,
+          ),
+        );
       },
     );
   }
@@ -120,11 +130,9 @@ class AddToLessonCubit extends Cubit<AddToLessonState> {
     final lesson = state.selectedLesson;
     if (lesson == null) return;
 
-    emit(state.copyWith(
-      isSubmitting: true,
-      errorMessage: null,
-      isSuccess: false,
-    ));
+    emit(
+      state.copyWith(isSubmitting: true, errorMessage: null, isSuccess: false),
+    );
 
     // 1. Fetch full lesson details
     final detailResult = await _getLessonUseCase(lesson.name);
@@ -132,10 +140,9 @@ class AddToLessonCubit extends Cubit<AddToLessonState> {
     detailResult.when(
       success: (detail) => lessonDetail = detail,
       failure: (failure) {
-        emit(state.copyWith(
-          isSubmitting: false,
-          errorMessage: failure.message,
-        ));
+        emit(
+          state.copyWith(isSubmitting: false, errorMessage: failure.message),
+        );
       },
     );
 
@@ -174,10 +181,9 @@ class AddToLessonCubit extends Cubit<AddToLessonState> {
         emit(state.copyWith(isSubmitting: false, isSuccess: true));
       },
       failure: (failure) {
-        emit(state.copyWith(
-          isSubmitting: false,
-          errorMessage: failure.message,
-        ));
+        emit(
+          state.copyWith(isSubmitting: false, errorMessage: failure.message),
+        );
       },
     );
   }

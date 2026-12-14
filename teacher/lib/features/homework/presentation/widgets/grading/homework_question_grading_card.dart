@@ -6,7 +6,6 @@ import '../../../../../core/localization/localization_extension.dart';
 import '../../../domain/entities/homework_submission.dart';
 import '../../cubit/grading/homework_grading_cubit.dart';
 
-
 class HomeworkQuestionGradingCard extends StatelessWidget {
   const HomeworkQuestionGradingCard({
     required this.question,
@@ -40,7 +39,9 @@ class HomeworkQuestionGradingCard extends StatelessWidget {
                 Expanded(
                   child: Text(
                     '${context.l10n.homeworkQuestionTab} ${index + 1}: ${question.questionText.isNotEmpty ? question.questionText : question.question}',
-                    style: textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w700),
+                    style: textTheme.titleSmall?.copyWith(
+                      fontWeight: FontWeight.w700,
+                    ),
                   ),
                 ),
                 Chip(
@@ -62,56 +63,97 @@ class HomeworkQuestionGradingCard extends StatelessWidget {
     );
   }
 
-  Widget _buildAnswerSection(BuildContext context, ColorScheme colors, TextTheme textTheme) => Container(
-      width: double.infinity,
-      padding: EdgeInsets.all(12.r),
-      decoration: BoxDecoration(
-        color: colors.surfaceContainerLow,
-        borderRadius: BorderRadius.circular(8.r),
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Text(context.l10n.homeworkAnswer, style: textTheme.bodySmall?.copyWith(fontWeight: FontWeight.w700, color: colors.onSurfaceVariant)),
-          SizedBox(height: 6.h),
-          if (question.type.toLowerCase().contains('file') && question.answer != null && question.answer!.isNotEmpty)
-            Row(
-              children: [
-                Icon(Icons.attach_file, size: 20.r, color: colors.primary),
-                SizedBox(width: 8.w),
-                Expanded(child: Text(question.answer!, style: textTheme.bodyMedium, overflow: TextOverflow.ellipsis)),
-                TextButton.icon(
-                  onPressed: () => context.read<HomeworkGradingCubit>().downloadFile(question.question),
-                  icon: const Icon(Icons.download_outlined),
-                  label: Text(context.l10n.download),
+  Widget _buildAnswerSection(
+    BuildContext context,
+    ColorScheme colors,
+    TextTheme textTheme,
+  ) => Container(
+    width: double.infinity,
+    padding: EdgeInsets.all(12.r),
+    decoration: BoxDecoration(
+      color: colors.surfaceContainerLow,
+      borderRadius: BorderRadius.circular(8.r),
+    ),
+    child: Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(
+          context.l10n.homeworkAnswer,
+          style: textTheme.bodySmall?.copyWith(
+            fontWeight: FontWeight.w700,
+            color: colors.onSurfaceVariant,
+          ),
+        ),
+        SizedBox(height: 6.h),
+        if (question.type.toLowerCase().contains('file') &&
+            question.answer != null &&
+            question.answer!.isNotEmpty)
+          Row(
+            children: [
+              Icon(Icons.attach_file, size: 20.r, color: colors.primary),
+              SizedBox(width: 8.w),
+              Expanded(
+                child: Text(
+                  question.answer!,
+                  style: textTheme.bodyMedium,
+                  overflow: TextOverflow.ellipsis,
                 ),
-              ],
-            )
-          else if (question.answer != null && question.answer!.isNotEmpty)
-            Text(question.answer!, style: textTheme.bodyMedium)
-          else
-            Text(context.l10n.homeworkNoAnswer, style: textTheme.bodyMedium?.copyWith(fontStyle: FontStyle.italic, color: colors.onSurfaceVariant)),
-        ],
-      ),
-    );
+              ),
+              TextButton.icon(
+                onPressed: () => context
+                    .read<HomeworkGradingCubit>()
+                    .downloadFile(question.question),
+                icon: const Icon(Icons.download_outlined),
+                label: Text(context.l10n.download),
+              ),
+            ],
+          )
+        else if (question.answer != null && question.answer!.isNotEmpty)
+          Text(question.answer!, style: textTheme.bodyMedium)
+        else
+          Text(
+            context.l10n.homeworkNoAnswer,
+            style: textTheme.bodyMedium?.copyWith(
+              fontStyle: FontStyle.italic,
+              color: colors.onSurfaceVariant,
+            ),
+          ),
+      ],
+    ),
+  );
 
-  Widget _buildAutoGradedSection(BuildContext context, ColorScheme colors) => Container(
+  Widget _buildAutoGradedSection(
+    BuildContext context,
+    ColorScheme colors,
+  ) {
+    final isCorrect = question.isCorrect ?? false;
+    final color = isCorrect ? colors.secondary : colors.error;
+    final bgColor = isCorrect
+        ? colors.secondaryContainer.withAlpha(80)
+        : colors.errorContainer.withAlpha(80);
+    final icon = isCorrect ? Icons.check_circle_outline : Icons.cancel_outlined;
+
+    return Container(
       padding: EdgeInsets.all(8.r),
       decoration: BoxDecoration(
-        color: colors.secondaryContainer.withAlpha(80),
+        color: bgColor,
         borderRadius: BorderRadius.circular(6.r),
       ),
       child: Row(
         children: [
-          Icon(Icons.check_circle_outline, size: 18.r, color: colors.secondary),
+          Icon(icon, size: 18.r, color: color),
           SizedBox(width: 8.w),
           Text(
             '${context.l10n.homeworkAutoGraded}: ${question.marksAwarded ?? 0} / ${question.maxMarks}',
-            style: TextStyle(color: colors.secondary, fontWeight: FontWeight.w600),
+            style: TextStyle(
+              color: color,
+              fontWeight: FontWeight.w600,
+            ),
           ),
         ],
       ),
     );
+  }
 }
 
 class _ManualGradingSection extends StatefulWidget {
@@ -131,8 +173,12 @@ class _ManualGradingSectionState extends State<_ManualGradingSection> {
   void initState() {
     super.initState();
     final cubit = context.read<HomeworkGradingCubit>();
-    final currentMark = cubit.state.questionMarks[widget.question.question] ?? (widget.question.marksAwarded ?? 0);
-    final currentNote = cubit.state.questionNotes[widget.question.question] ?? (widget.question.note ?? '');
+    final currentMark =
+        cubit.state.questionMarks[widget.question.question] ??
+        (widget.question.marksAwarded ?? 0);
+    final currentNote =
+        cubit.state.questionNotes[widget.question.question] ??
+        (widget.question.note ?? '');
 
     _marksController = TextEditingController(text: '$currentMark');
     _noteController = TextEditingController(text: currentNote);
@@ -152,22 +198,34 @@ class _ManualGradingSectionState extends State<_ManualGradingSection> {
       children: [
         Row(
           children: [
-            Text(context.l10n.homeworkAssignMarks, style: const TextStyle(fontWeight: FontWeight.w600)),
+            Text(
+              context.l10n.homeworkAssignMarks,
+              style: const TextStyle(fontWeight: FontWeight.w600),
+            ),
             const Spacer(),
             SizedBox(
               width: 100.w,
               child: TextFormField(
                 controller: _marksController,
-                keyboardType: const TextInputType.numberWithOptions(decimal: true),
+                keyboardType: const TextInputType.numberWithOptions(
+                  decimal: true,
+                ),
                 decoration: InputDecoration(
                   isDense: true,
-                  contentPadding: EdgeInsets.symmetric(horizontal: 12.r, vertical: 8.r),
+                  contentPadding: EdgeInsets.symmetric(
+                    horizontal: 12.r,
+                    vertical: 8.r,
+                  ),
                   border: const OutlineInputBorder(),
                   suffixText: '/ ${widget.question.maxMarks}',
                 ),
                 onChanged: (val) {
                   final parsed = num.tryParse(val) ?? 0;
-                  context.read<HomeworkGradingCubit>().setMark(widget.question.question, parsed, widget.question.maxMarks);
+                  context.read<HomeworkGradingCubit>().setMark(
+                    widget.question.question,
+                    parsed,
+                    widget.question.maxMarks,
+                  );
                 },
               ),
             ),
@@ -182,7 +240,10 @@ class _ManualGradingSectionState extends State<_ManualGradingSection> {
             isDense: true,
             border: const OutlineInputBorder(),
           ),
-          onChanged: (val) => context.read<HomeworkGradingCubit>().setNote(widget.question.question, val),
+          onChanged: (val) => context.read<HomeworkGradingCubit>().setNote(
+            widget.question.question,
+            val,
+          ),
         ),
       ],
     );

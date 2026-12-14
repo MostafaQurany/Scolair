@@ -9,8 +9,9 @@ class QuizModel {
     this.showAnswers = 1,
     this.showSubmissionHistory = 0,
     this.totalMarks = 0,
-    this.passingPercentage = 0,
+    this.passingPercentage = 50,
     this.duration,
+    this.dueDate,
     this.shuffleQuestions = 0,
     this.limitQuestionsTo = 0,
     this.enableNegativeMarking = 0,
@@ -42,6 +43,8 @@ class QuizModel {
   final int passingPercentage;
   @JsonKey(fromJson: _nullableStringFromJson)
   final String? duration;
+  @JsonKey(name: 'due_date', fromJson: _nullableStringFromJson)
+  final String? dueDate;
   @JsonKey(name: 'shuffle_questions', fromJson: _intFromJson)
   final int shuffleQuestions;
   @JsonKey(name: 'limit_questions_to', fromJson: _intFromJson)
@@ -65,6 +68,16 @@ class QuizModel {
 
   Map<String, dynamic> toJson() => _$QuizModelToJson(this);
 
+  DateTime? get dueDateParsed => dueDate != null && dueDate!.isNotEmpty
+      ? DateTime.tryParse(dueDate!)
+      : null;
+
+  int get durationMinutes {
+    if (duration == null || duration!.trim().isEmpty) return 0;
+    final match = RegExp(r'\d+').firstMatch(duration!);
+    return match != null ? int.tryParse(match.group(0)!) ?? 0 : 0;
+  }
+
   QuizModel copyWith({
     String? name,
     String? title,
@@ -74,6 +87,7 @@ class QuizModel {
     int? totalMarks,
     int? passingPercentage,
     String? duration,
+    String? dueDate,
     int? shuffleQuestions,
     int? limitQuestionsTo,
     int? enableNegativeMarking,
@@ -93,6 +107,7 @@ class QuizModel {
     totalMarks: totalMarks ?? this.totalMarks,
     passingPercentage: passingPercentage ?? this.passingPercentage,
     duration: duration ?? this.duration,
+    dueDate: dueDate ?? this.dueDate,
     shuffleQuestions: shuffleQuestions ?? this.shuffleQuestions,
     limitQuestionsTo: limitQuestionsTo ?? this.limitQuestionsTo,
     enableNegativeMarking: enableNegativeMarking ?? this.enableNegativeMarking,
